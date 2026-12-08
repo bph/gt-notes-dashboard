@@ -17,21 +17,31 @@ are never included.
 | Note | comment, `comment_type = 'note'` | Since 6.9. `WP_Comment_Query` excludes it unless `type` is `note` or `all`. Excluded from comment counts and the Comments list table. |
 | Reply to a note | `note` with `comment_parent` = parent note ID | Threaded. |
 | Reaction | comment, `comment_type = 'reaction'` | WordPress 7.2 (Gutenberg PR #76767). `comment_parent` = note ID, `comment_content` = emoji slug, `user_id` = reacting user. |
-| Note ↔ block link | **Verify**: how the block references its note (likely the block's `metadata.noteId` attribute) | Needed for grouping by block and showing the block excerpt. |
-| Open / resolved | **Verify**: how a note's resolved state is stored in 7.2 | Needed for the status filter. |
+| Note ↔ block link | Block `metadata.noteId` attribute (6.9 dev note confirmed). | Parse blocks to group notes by block and render the block excerpt. |
+| Open / resolved | **No dedicated field.** The root note's `comment_approved` is `'0'` for open and `'1'` for resolved — resolving the thread approves the root. Replies inherit through walking `comment_parent` to the root. See `WP_REST_Comments_Controller::is_thread_resolved()`. | For our query, use `status => 'hold'` for open and `'approve'` for resolved on the *root notes*, then fetch replies + reactions per thread. A `_wp_note_status` comment meta (`resolved` / `reopen`) exists as a transition signal on the edit endpoint; it is **not** how resolved state is stored, so don't filter on it. |
 
-**Decided: fixed reaction set**, no custom emojis. Slugs → characters:
-`heart` ❤️, `celebration` 🎉, `smile` 😄, `eyes` 👀, `rocket` 🚀.
-**Verify** the exact slugs and whether core exposes the list (PHP constant,
-filter such as `gutenberg_note_reaction_emojis`, or REST schema). If core
-exposes it, read it from there instead of hardcoding; keep the mapping in one
-module either way.
+**Decided: fixed reaction set**, 7 emoji. Core stores each reaction as its
+**hex code-point key** in `comment_content` (not a slug). Keys → characters:
+`1f44d` 👍, `2795` ➕, `2764` ❤️, `1f389` 🎉, `1f604` 😄, `1f440` 👀, `1f680` 🚀.
+Source of truth: `WP_REST_Comments_Controller::get_note_reaction_keys()` in
+`wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php`.
+That method is `private static`, so we cannot call it — mirror the list in our
+own module and add a PHPUnit assertion that compares our copy against the core
+file (via reflection) so drift fails loudly in CI.
 
-**Verify** in core 7.2:
-- reactions are excluded from default comment queries and counts;
-- reactions can't be read via `/wp/v2/comments/{id}` by users without
-  `edit_post` on the parent post (this was raised in review of #76767).
-Our own endpoint must enforce `edit_post` regardless.
+Confirmed in core 7.2 (via source reading + live wp-env 7.2):
+- `WP_Comment_Query` excludes `note` and `reaction` unless `type` is `all` or
+  that specific type is requested (class-wp-comment-query.php:784–786).
+- `wp_count_comments( $post_id )` returns zeros for a post whose only comments
+  are a note + reaction — the exclusion propagates through `get_comment_count`
+  → `get_comments` → `WP_Comment_Query`.
+- `/wp/v2/comments/{id}` for a note or a reaction returns **401** unauth and
+  **403** for an authenticated subscriber (no `edit_post` on the parent).
+  `check_read_permission()` routes both types through the editorial path:
+  comment author is allowed; otherwise `edit_comment` is required, which maps
+  to `edit_post` on the parent via core meta-caps. Our own endpoint will still
+  enforce `edit_post` directly — belt and braces, and it saves a meta-cap round
+  trip when we already have the post ID.
 
 ## 3. REST API
 
@@ -82,13 +92,26 @@ Rules:
 - Only post types that support notes.
 - Groups in document order (parse blocks, match note IDs). Notes whose block
   was deleted go into an "Unattached" group at the end.
-- Avoid N+1: one `WP_Comment_Query` with `type__in => [ 'note', 'reaction' ]`
-  and `post__in`, then group in PHP. Cache per request.
+- Avoid N+1: one `WP_Comment_Query` with `type__in => [ 'note', 'reaction' ]`,
+  `status => 'any'` (notes use `0`/`1` for open/resolved; reactions are always
+  `1`), `post__in`, then group in PHP. Cache per request.
+- `note_status` filter is applied after the query by walking each note to its
+  thread root and checking the root's `comment_approved` — matches core's
+  `is_thread_resolved()` logic.
 
 ### Writing (phase 2)
-Toggling a reaction, replying and resolving from the dashboard. Prefer core's
-`/wp/v2/comments` endpoints for writes if they support these types; only add
-our own routes if they don't.
+Toggling a reaction, replying and resolving from the dashboard. Core's
+`/wp/v2/comments` endpoint supports all three in 7.2:
+- **React** — `POST /wp/v2/comments` with `type=reaction`, `parent=<note id>`,
+  `post=<post id>`, `content=<hex key>`. Core enforces one reaction per user
+  per note, attachment-to-same-post, blocks on trashed/spam/resolved notes.
+- **Unreact** — `DELETE /wp/v2/comments/{id}` on the user's own reaction.
+- **Reply** — `POST /wp/v2/comments` with `type=note`, `parent=<root id>`.
+- **Resolve / reopen** — `POST /wp/v2/comments/{id}` with
+  `meta._wp_note_status = resolved | reopen` on the **root note**. Core flips
+  `comment_approved` as the side effect.
+
+Use the core endpoints. No custom write routes.
 
 ## 4. Screens
 
