@@ -17,7 +17,7 @@ VERSION=$1
 
 echo "🚀 Starting deployment for version $VERSION..."
 
-PROJECT_DIR="/Users/pauli/gt-editor-dashboard"
+PROJECT_DIR="/Users/pauli/gt-notes-dashboard"
 SLUG="gt-notes-dashboard"
 SVN_DIR="$PROJECT_DIR/svn-local/$SLUG"
 SVN_TRUNK="$SVN_DIR/trunk"

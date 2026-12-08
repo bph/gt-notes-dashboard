@@ -8,7 +8,7 @@ set -e
 
 echo "📦 Starting package and test process..."
 
-PROJECT_DIR="/Users/pauli/gt-editor-dashboard"
+PROJECT_DIR="/Users/pauli/gt-notes-dashboard"
 SLUG="gt-notes-dashboard"
 SVN_TRUNK="$PROJECT_DIR/svn-local/$SLUG/trunk"
 WP_STUDIO_SITE="$HOME/studio/plugin-gt-notes-dashboard/wp-content/plugins/gt-notes-dashboard"
