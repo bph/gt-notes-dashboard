@@ -155,6 +155,8 @@ Mockup: `docs/mockups/Dashboard-widget.dc.html`.
 
 ## 6. Suggested phases
 
+### v1 — shipping the dashboard
+
 1. Scaffold plugin, wp-env on 7.2, verify every **Verify** item against core
    source and record findings in this file.
 2. REST `GET /posts` with tests (PHPUnit via wp-env).
@@ -162,3 +164,42 @@ Mockup: `docs/mockups/Dashboard-widget.dc.html`.
 4. Dashboard widget.
 5. Writes (reactions, replies, resolve), if agreed.
 6. i18n, accessibility pass, readme.txt.
+
+### v2 — AI / automation surface
+
+Everything in v1 is wp-admin-facing. v2 exposes the same capabilities through
+the **WordPress Abilities API** (shipping as part of core / the WP MCP
+adapter), so editorial agents and automations can reach the dashboard without
+scraping the UI.
+
+7. **Abilities integration.** Register one ability per capability, each with
+   a JSON schema and an `edit_post` permission check on every affected post
+   so the ability contract matches the REST contract. Candidate set:
+
+   | Ability | Read/write | Mirrors |
+   |---|---|---|
+   | `notes-dashboard/list-posts-with-notes` | read | `GET /posts` (phase 2) |
+   | `notes-dashboard/get-post-notes` | read | single-post slice of same |
+   | `notes-dashboard/resolve-note` | write | `POST /wp/v2/comments/{id}` with `_wp_note_status=resolved` |
+   | `notes-dashboard/reopen-note` | write | same, `=reopen` |
+   | `notes-dashboard/reply-to-note` | write | `POST /wp/v2/comments` (type `note`, parent) |
+   | `notes-dashboard/toggle-reaction` | write | `POST`/`DELETE /wp/v2/comments` (type `reaction`) |
+
+   Implementation notes:
+   - Read abilities return the same shape as the REST endpoint — one JSON
+     schema, used by both.
+   - Write abilities are thin wrappers over core's `/wp/v2/comments`. They
+     exist so the agent gets an ability-shaped contract (describe-find-call)
+     without having to know core's comment-type conventions.
+   - Each write ability is marked non-read-only so the MCP adapter prompts
+     for approval; reads are marked read-only.
+   - Capability check is `edit_post` on the affected post, matching v1.
+
+8. **Docs + MCP smoke test.** Add a readme section with discovery output
+   (`mcp-adapter-discover-abilities`) and example calls through
+   `execute_remote_ability`. Verify each ability round-trips against a
+   wp-env site.
+
+Nothing in v2 changes the v1 data model or storage. If we decide the write
+flow should stay admin-only for policy reasons, v2 can ship read abilities
+alone.
