@@ -12,16 +12,16 @@ import './style.scss';
 
 function NotesDashboardApp() {
 	return (
-		<section className="notesdashboard-app">
-			<h1>{ __( 'Editor Notes Dashboard', 'notesdashboard' ) }</h1>
+		<section className="gt-notes-dashboard-app">
+			<h1>{ __( 'GT Notes Dashboard', 'gt-notes-dashboard' ) }</h1>
 			<p>
 				{ __(
 					'Phase 0 scaffold. The real UI arrives in phase 3.',
-					'notesdashboard'
+					'gt-notes-dashboard'
 				) }
 			</p>
 			<p>
-				{ __( 'Reactions available:', 'notesdashboard' ) }{ ' ' }
+				{ __( 'Reactions available:', 'gt-notes-dashboard' ) }{ ' ' }
 				{ Object.values( REACTIONS )
 					.map( ( r ) => r.char )
 					.join( ' ' ) }
@@ -30,7 +30,7 @@ function NotesDashboardApp() {
 	);
 }
 
-const root = document.getElementById( 'notesdashboard-root' );
+const root = document.getElementById( 'gt-notes-dashboard-root' );
 if ( root ) {
 	createRoot( root ).render(
 		<StrictMode>

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Package and Test Script for Editor Notes Dashboard
+# Package and Test Script for GT Notes Dashboard
 # Runs the build, copies distribution files into the local SVN working copy's
 # trunk directory, and mirrors the result into a WordPress Studio site for testing.
 
@@ -9,12 +9,12 @@ set -e
 echo "📦 Starting package and test process..."
 
 PROJECT_DIR="/Users/pauli/gt-editor-dashboard"
-SLUG="notesdashboard"
+SLUG="gt-notes-dashboard"
 SVN_TRUNK="$PROJECT_DIR/svn-local/$SLUG/trunk"
-WP_STUDIO_SITE="$HOME/studio/plugin-notesdashboard/wp-content/plugins/gt-editor-dashboard"
+WP_STUDIO_SITE="$HOME/studio/plugin-gt-notes-dashboard/wp-content/plugins/gt-notes-dashboard"
 
 FILES_TO_COPY=(
-    "gt-editor-dashboard.php"
+    "gt-notes-dashboard.php"
     "readme.txt"
     "includes"
     "build"
@@ -66,7 +66,7 @@ echo ""
 # ── Plugin Check gate ────────────────────────────────────────────────
 echo "🔎 Running Plugin Check against Studio install..."
 
-STUDIO_SITE_DIR="$HOME/studio/plugin-notesdashboard"
+STUDIO_SITE_DIR="$HOME/studio/plugin-gt-notes-dashboard"
 PCP_REPORT="$PROJECT_DIR/svn-local/pcp-report.json"
 
 mkdir -p "$(dirname "$PCP_REPORT")"
@@ -82,7 +82,7 @@ if ! studio wp plugin is-active plugin-check > /dev/null 2>&1; then
     exit 1
 fi
 
-if PCP_RAW=$(studio wp plugin check gt-editor-dashboard \
+if PCP_RAW=$(studio wp plugin check gt-notes-dashboard \
                 --include-experimental \
                 --format=json 2>&1); then
     echo "[]" > "$PCP_REPORT"
@@ -90,7 +90,7 @@ else
     printf '%s\n' "$PCP_RAW" > "$PCP_REPORT"
 fi
 
-if ! studio wp plugin check gt-editor-dashboard \
+if ! studio wp plugin check gt-notes-dashboard \
         --include-experimental \
         --severity=warning \
         --format=table; then
@@ -111,7 +111,7 @@ echo ""
 # ─────────────────────────────────────────────────────────────────────
 
 echo "Next steps:"
-echo "  1. Open WordPress Studio (plugin-notesdashboard)"
+echo "  1. Open WordPress Studio (plugin-gt-notes-dashboard)"
 echo "  2. Go to Plugins page"
 echo "  3. Activate and test the plugin"
 echo "  4. When ready to release, run: ./deploy-tag.sh [version]"

@@ -18,7 +18,7 @@
       "step": "installPlugin",
       "pluginData": {
         "resource": "wordpress.org/plugins",
-        "slug": "notesdashboard"
+        "slug": "gt-notes-dashboard"
       }
     },
     {
@@ -28,7 +28,7 @@
     {
       "step": "setSiteOptions",
       "options": {
-        "blogname": "Editor Notes Dashboard Demo"
+        "blogname": "GT Notes Dashboard Demo"
       }
     },
     {

@@ -1,4 +1,4 @@
-# Editor Notes Dashboard
+# GT Notes Dashboard
 
 One place in wp-admin to see every editorial note on posts you can edit, grouped by post and block, with threaded replies and emoji reactions. Public comments are never included.
 

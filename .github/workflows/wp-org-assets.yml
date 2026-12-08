@@ -1,7 +1,7 @@
 name: Update WP.org plugin assets
 
 # Mirrors `.wordpress-org/` and `readme.txt` to the SVN /assets/ folder of the
-# wordpress.org/plugins/notesdashboard listing.
+# wordpress.org/plugins/gt-notes-dashboard listing.
 #
 # Requires repo secrets:
 #   SVN_USERNAME — wordpress.org committer username
@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           # wporg slug differs from repo name.
-          base="https://plugins.svn.wordpress.org/notesdashboard/assets/"
+          base="https://plugins.svn.wordpress.org/gt-notes-dashboard/assets/"
           list() { curl -fsSL "$base$1" | grep -oE 'href="[^"?]+"' | sed -E 's/^href="(.*)"$/\1/' | grep -vE '^(\.\./|/|https?:)' || true; }
           missing=""; count=0
           walk() {
@@ -55,5 +55,5 @@ jobs:
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
-          SLUG: notesdashboard
+          SLUG: gt-notes-dashboard
           IGNORE_OTHER_FILES: true

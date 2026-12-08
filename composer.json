@@ -1,6 +1,6 @@
 {
-    "name": "bph/gt-editor-dashboard",
-    "description": "Editor Notes Dashboard plugin for WordPress.",
+    "name": "bph/gt-notes-dashboard",
+    "description": "GT Notes Dashboard plugin for WordPress.",
     "license": "GPL-2.0-or-later",
     "type": "wordpress-plugin",
     "require": {
@@ -18,7 +18,7 @@
     },
     "scripts": {
         "test": "phpunit",
-        "phpcs": "phpcs --standard=WordPress includes/ gt-editor-dashboard.php",
-        "phpcbf": "phpcbf --standard=WordPress includes/ gt-editor-dashboard.php"
+        "phpcs": "phpcs --standard=WordPress includes/ gt-notes-dashboard.php",
+        "phpcbf": "phpcbf --standard=WordPress includes/ gt-notes-dashboard.php"
     }
 }

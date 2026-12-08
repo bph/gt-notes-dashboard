@@ -14,7 +14,7 @@ add_action(
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		if ( ! isset( $_GET['notesdashboard_seed'] ) ) {
+		if ( ! isset( $_GET['gt_notes_dashboard_seed'] ) ) {
 			return;
 		}
 		// TODO(phase-1): create posts, insert note comments, insert reactions.

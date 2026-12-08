@@ -23,12 +23,12 @@ if ( ! defined( 'ABSPATH' ) ) {
  *
  * @return array<string, array{char: string, label: string}>
  */
-function notesdashboard_reactions(): array {
+function gt_notes_dashboard_reactions(): array {
 	return [
-		'2764'  => [ 'char' => '❤️', 'label' => __( 'Love', 'notesdashboard' ) ],
-		'1f389' => [ 'char' => '🎉', 'label' => __( 'Celebrate', 'notesdashboard' ) ],
-		'1f604' => [ 'char' => '😄', 'label' => __( 'Smile', 'notesdashboard' ) ],
-		'1f440' => [ 'char' => '👀', 'label' => __( 'Eyes on this', 'notesdashboard' ) ],
-		'1f680' => [ 'char' => '🚀', 'label' => __( 'Ship it', 'notesdashboard' ) ],
+		'2764'  => [ 'char' => '❤️', 'label' => __( 'Love', 'gt-notes-dashboard' ) ],
+		'1f389' => [ 'char' => '🎉', 'label' => __( 'Celebrate', 'gt-notes-dashboard' ) ],
+		'1f604' => [ 'char' => '😄', 'label' => __( 'Smile', 'gt-notes-dashboard' ) ],
+		'1f440' => [ 'char' => '👀', 'label' => __( 'Eyes on this', 'gt-notes-dashboard' ) ],
+		'1f680' => [ 'char' => '🚀', 'label' => __( 'Ship it', 'gt-notes-dashboard' ) ],
 	];
 }

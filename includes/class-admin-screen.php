@@ -16,13 +16,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Admin_Screen {
 
-	public const MENU_SLUG = 'notes-dashboard';
+	public const MENU_SLUG = 'gt-notes-dashboard';
 	public const CAPABILITY = 'edit_posts';
 
 	public static function register(): void {
 		$hook = add_menu_page(
-			__( 'Notes', 'notesdashboard' ),
-			__( 'Notes', 'notesdashboard' ),
+			__( 'Notes', 'gt-notes-dashboard' ),
+			__( 'Notes', 'gt-notes-dashboard' ),
 			self::CAPABILITY,
 			self::MENU_SLUG,
 			[ self::class, 'render' ],
@@ -34,40 +34,40 @@ final class Admin_Screen {
 	}
 
 	public static function render(): void {
-		echo '<div class="wrap"><div id="notesdashboard-root"></div></div>';
+		echo '<div class="wrap"><div id="gt-notes-dashboard-root"></div></div>';
 	}
 
 	public static function enqueue_assets(): void {
-		$asset_file = NOTESDASHBOARD_PLUGIN_DIR . 'build/index.asset.php';
+		$asset_file = GT_NOTES_DASHBOARD_PLUGIN_DIR . 'build/index.asset.php';
 		if ( ! file_exists( $asset_file ) ) {
 			return;
 		}
 		$asset = require $asset_file;
 
 		wp_enqueue_script(
-			'notesdashboard-admin',
-			NOTESDASHBOARD_PLUGIN_URL . 'build/index.js',
+			'gt-notes-dashboard-admin',
+			GT_NOTES_DASHBOARD_PLUGIN_URL . 'build/index.js',
 			$asset['dependencies'],
 			$asset['version'],
 			true
 		);
 
-		wp_set_script_translations( 'notesdashboard-admin', 'notesdashboard' );
+		wp_set_script_translations( 'gt-notes-dashboard-admin', 'gt-notes-dashboard' );
 
 		wp_enqueue_style(
-			'notesdashboard-admin',
-			NOTESDASHBOARD_PLUGIN_URL . 'build/index.css',
+			'gt-notes-dashboard-admin',
+			GT_NOTES_DASHBOARD_PLUGIN_URL . 'build/index.css',
 			[ 'wp-components' ],
 			$asset['version']
 		);
 
 		wp_localize_script(
-			'notesdashboard-admin',
-			'NOTESDASHBOARD',
+			'gt-notes-dashboard-admin',
+			'GT_NOTES_DASHBOARD',
 			[
 				'restNamespace' => Rest_Posts_Controller::NAMESPACE,
 				'postTypes'     => Plugin::post_types_with_notes(),
-				'reactions'     => notesdashboard_reactions(),
+				'reactions'     => gt_notes_dashboard_reactions(),
 			]
 		);
 	}

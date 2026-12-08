@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Deploy Tag Script for Editor Notes Dashboard
+# Deploy Tag Script for GT Notes Dashboard
 # Creates a new tag from trunk in the local SVN working copy and commits to
 # the WordPress.org plugin SVN repository.
 
@@ -18,12 +18,12 @@ VERSION=$1
 echo "🚀 Starting deployment for version $VERSION..."
 
 PROJECT_DIR="/Users/pauli/gt-editor-dashboard"
-SLUG="notesdashboard"
+SLUG="gt-notes-dashboard"
 SVN_DIR="$PROJECT_DIR/svn-local/$SLUG"
 SVN_TRUNK="$SVN_DIR/trunk"
 SVN_TAG="$SVN_DIR/tags/$VERSION"
 
-PLUGIN_VERSION=$(grep -i "^\s*\*\s*Version:" "$PROJECT_DIR/gt-editor-dashboard.php" | awk '{print $3}' | tr -d '\r')
+PLUGIN_VERSION=$(grep -i "^\s*\*\s*Version:" "$PROJECT_DIR/gt-notes-dashboard.php" | awk '{print $3}' | tr -d '\r')
 README_VERSION=$(grep -i "^Stable tag:" "$PROJECT_DIR/readme.txt" | awk '{print $3}' | tr -d '\r')
 
 echo ""
@@ -103,7 +103,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     # ── Pre-commit Plugin Check gate ────────────────────────────────
     echo "🔎 Re-running Plugin Check before SVN commit..."
 
-    STUDIO_SITE_DIR="$HOME/studio/plugin-notesdashboard"
+    STUDIO_SITE_DIR="$HOME/studio/plugin-gt-notes-dashboard"
     PCP_REPORT_DIR="$PROJECT_DIR/svn-local/pcp-reports"
     PCP_REPORT="$PCP_REPORT_DIR/pcp-report-v$VERSION.json"
     mkdir -p "$PCP_REPORT_DIR"
@@ -117,7 +117,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         exit 1
     fi
 
-    if PCP_RAW=$(studio wp plugin check gt-editor-dashboard \
+    if PCP_RAW=$(studio wp plugin check gt-notes-dashboard \
                     --include-experimental \
                     --format=json < /dev/null 2>&1); then
         echo "[]" > "$PCP_REPORT"
@@ -125,7 +125,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         printf '%s\n' "$PCP_RAW" > "$PCP_REPORT"
     fi
 
-    if ! studio wp plugin check gt-editor-dashboard \
+    if ! studio wp plugin check gt-notes-dashboard \
             --include-experimental \
             --severity=warning \
             --format=table < /dev/null; then
@@ -152,7 +152,7 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
 
     echo ""
     echo "🎉 Successfully deployed version $VERSION!"
-    echo "Check in 2-3 minutes: https://wordpress.org/plugins/$SLUG/"
+    echo "Check in 2-3 minutes: https://wordpress.org/plugins/gt-notes-dashboard/"
 else
     echo ""
     echo "⏸️  Tag created locally but not committed."

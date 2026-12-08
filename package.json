@@ -1,5 +1,5 @@
 {
-  "name": "gt-editor-dashboard",
+  "name": "gt-notes-dashboard",
   "version": "0.1.0",
   "description": "One place in wp-admin to see every editorial note on posts you can edit.",
   "license": "GPL-2.0-or-later",

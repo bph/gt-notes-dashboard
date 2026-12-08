@@ -57,8 +57,8 @@ final class Rest_Posts_Controller {
 	public static function permission_check(): bool|WP_Error {
 		if ( ! current_user_can( 'edit_posts' ) ) {
 			return new WP_Error(
-				'notesdashboard_forbidden',
-				__( 'You need edit_posts to view the notes dashboard.', 'notesdashboard' ),
+				'gt_notes_dashboard_forbidden',
+				__( 'You need edit_posts to view the notes dashboard.', 'gt-notes-dashboard' ),
 				[ 'status' => rest_authorization_required_code() ]
 			);
 		}

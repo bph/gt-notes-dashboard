@@ -31,9 +31,9 @@ jobs:
 
       - name: Package plugin zip
         run: |
-          SLUG=gt-editor-dashboard
+          SLUG=gt-notes-dashboard
           mkdir -p staging/$SLUG
-          cp gt-editor-dashboard.php readme.txt staging/$SLUG/
+          cp gt-notes-dashboard.php readme.txt staging/$SLUG/
           cp -r includes staging/$SLUG/
           cp -r build staging/$SLUG/
           if [ -d languages ]; then
@@ -48,5 +48,5 @@ jobs:
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \
             --generate-notes \
-            gt-editor-dashboard.zip \
-          || gh release upload "$GITHUB_REF_NAME" gt-editor-dashboard.zip --clobber
+            gt-notes-dashboard.zip \
+          || gh release upload "$GITHUB_REF_NAME" gt-notes-dashboard.zip --clobber

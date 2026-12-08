@@ -5,7 +5,7 @@
 	colors="true"
 	beStrictAboutTestsThatDoNotTestAnything="false">
 	<testsuites>
-		<testsuite name="notesdashboard">
+		<testsuite name="gt-notes-dashboard">
 			<directory>./tests/phpunit/</directory>
 		</testsuite>
 	</testsuites>

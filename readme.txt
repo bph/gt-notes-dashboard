@@ -1,4 +1,4 @@
-=== Editor Notes Dashboard ===
+=== GT Notes Dashboard ===
 Contributors: bph
 Tags: notes, editorial, collaboration, block-editor, dashboard
 Requires at least: 7.2
@@ -12,7 +12,7 @@ One place in wp-admin to see every editorial note on posts you can edit, grouped
 
 == Description ==
 
-Editor Notes Dashboard surfaces the editorial notes feature introduced in WordPress 6.9 (and reactions added in 7.2) into a single admin screen. Editors see a post-first list of everything that still needs attention before publishing, with threaded replies and emoji reactions visible at a glance.
+GT Notes Dashboard surfaces the editorial notes feature introduced in WordPress 6.9 (and reactions added in 7.2) into a single admin screen. Editors see a post-first list of everything that still needs attention before publishing, with threaded replies and emoji reactions visible at a glance.
 
 **What it does**
 
@@ -48,7 +48,7 @@ No. Only comments of type `note` and `reaction`. Public comments never appear.
 
 == Source code ==
 
-Source, issue tracker, and development log: https://github.com/bph/gt-editor-dashboard
+Source, issue tracker, and development log: https://github.com/bph/gt-notes-dashboard
 
 == Changelog ==
 

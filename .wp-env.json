@@ -10,6 +10,6 @@
 		"SCRIPT_DEBUG": true
 	},
 	"mappings": {
-		"wp-content/mu-plugins/notesdashboard-test-helpers.php": "./tests/mu-plugin/test-helpers.php"
+		"wp-content/mu-plugins/gt-notes-dashboard-test-helpers.php": "./tests/mu-plugin/test-helpers.php"
 	}
 }

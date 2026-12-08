@@ -15,9 +15,9 @@ final class Plugin {
 
 	public static function boot(): void {
 		load_plugin_textdomain(
-			'notesdashboard',
+			'gt-notes-dashboard',
 			false,
-			dirname( plugin_basename( NOTESDASHBOARD_PLUGIN_FILE ) ) . '/languages'
+			dirname( plugin_basename( GT_NOTES_DASHBOARD_PLUGIN_FILE ) ) . '/languages'
 		);
 
 		add_action( 'rest_api_init', [ Rest_Posts_Controller::class, 'register' ] );
