@@ -4,6 +4,8 @@ One place in wp-admin to see every editorial note on posts you can edit, grouped
 
 Requires WordPress 7.2 and PHP 8.2.
 
+![Notes screen mockup — post cards on the left, selected post's notes grouped by block on the right](docs/mockups/notes-screen-posts-first.png)
+
 ## Status
 
 v0.1 scaffold. Read-only dashboard. See [`SPEC.md`](SPEC.md) for the product spec and [`development-log.md`](development-log.md) for build notes.
