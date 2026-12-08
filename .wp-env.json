@@ -1,0 +1,15 @@
+{
+	"core": "WordPress/WordPress#7.2",
+	"phpVersion": "8.2",
+	"plugins": [
+		".",
+		"https://downloads.wordpress.org/plugin/plugin-check.zip"
+	],
+	"config": {
+		"WP_DEBUG": true,
+		"SCRIPT_DEBUG": true
+	},
+	"mappings": {
+		"wp-content/mu-plugins/notesdashboard-test-helpers.php": "./tests/mu-plugin/test-helpers.php"
+	}
+}

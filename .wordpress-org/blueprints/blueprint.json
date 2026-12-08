@@ -1,0 +1,39 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "login": true,
+  "plugins": [
+    "gutenberg"
+  ],
+  "steps": [
+    {
+      "step": "updateUserMeta",
+      "meta": {
+        "first_name": "Birgit",
+        "last_name": "Pauli-Haack",
+        "admin_color": "modern"
+      },
+      "userId": 1
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "notesdashboard"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; // Phase 1 adds seed notes + reactions here."
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "blogname": "Editor Notes Dashboard Demo"
+      }
+    },
+    {
+      "step": "login",
+      "username": "admin"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+node_modules/
+build/
+vendor/
+*.log
+.DS_Store
+.phpunit.result.cache
+svn-local/
+development-log.md
+# Shell scripts: ignored by default, deploy scripts explicitly re-included
+*.sh
+!package-and-test.sh
+!deploy-tag.sh
+# Blueprint test page if generated
+_blueprint/.cache/

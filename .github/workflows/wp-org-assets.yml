@@ -1,0 +1,59 @@
+name: Update WP.org plugin assets
+
+# Mirrors `.wordpress-org/` and `readme.txt` to the SVN /assets/ folder of the
+# wordpress.org/plugins/notesdashboard listing.
+#
+# Requires repo secrets:
+#   SVN_USERNAME — wordpress.org committer username
+#   SVN_PASSWORD — wordpress.org committer password (or app password)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '.wordpress-org/**'
+      - 'readme.txt'
+  workflow_dispatch:
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Guard against deleting WP.org assets
+        run: |
+          set -euo pipefail
+          # wporg slug differs from repo name.
+          base="https://plugins.svn.wordpress.org/notesdashboard/assets/"
+          list() { curl -fsSL "$base$1" | grep -oE 'href="[^"?]+"' | sed -E 's/^href="(.*)"$/\1/' | grep -vE '^(\.\./|/|https?:)' || true; }
+          missing=""; count=0
+          walk() {
+            local entry
+            for entry in $(list "$1"); do
+              case "$entry" in
+                */) walk "$1$entry" ;;
+                *) count=$((count + 1)); [ -e ".wordpress-org/$1$entry" ] || missing="$missing $1$entry" ;;
+              esac
+            done
+          }
+          # Only run guard if the plugin is actually published yet.
+          if curl -fsSL -o /dev/null "$base"; then
+            walk ""
+            if [ -n "$missing" ]; then
+              echo "::error::These files are on wordpress.org (SVN assets/) but not in .wordpress-org/, so the sync would delete them:$missing"
+              exit 1
+            fi
+            echo "All $count SVN assets are present in .wordpress-org/."
+          else
+            echo "Plugin not yet published on wordpress.org — skipping guard."
+          fi
+
+      - name: Sync assets and readme to WP.org SVN
+        uses: 10up/action-wordpress-plugin-asset-update@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: notesdashboard
+          IGNORE_OTHER_FILES: true

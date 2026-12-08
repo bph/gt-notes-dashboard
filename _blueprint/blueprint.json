@@ -1,0 +1,31 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "login": true,
+  "plugins": ["gutenberg"],
+  "steps": [
+    {
+      "step": "updateUserMeta",
+      "meta": {
+        "first_name": "Birgit",
+        "last_name": "Pauli-Haack",
+        "admin_color": "modern"
+      },
+      "userId": 1
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://github.com/bph/gt-editor-dashboard/releases/latest/download/gt-editor-dashboard.zip"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require_once '/wordpress/wp-load.php'; // Seed example posts + notes (phase 1)."
+    }
+  ],
+  "siteOptions": {
+    "blogname": "Editor Notes Dashboard — Dev Preview",
+    "permalink_structure": "/%postname%/"
+  }
+}
