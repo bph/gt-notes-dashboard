@@ -6,7 +6,8 @@
 	beStrictAboutTestsThatDoNotTestAnything="false">
 	<testsuites>
 		<testsuite name="gt-notes-dashboard">
-			<directory>./tests/phpunit/</directory>
+			<directory suffix=".php" phpVersion="8.2" phpVersionOperator=">=">./tests/phpunit/</directory>
+			<exclude>./tests/phpunit/bootstrap.php</exclude>
 		</testsuite>
 	</testsuites>
 </phpunit>

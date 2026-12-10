@@ -6,6 +6,11 @@
 
 declare( strict_types=1 );
 
+// Enable SAVEQUERIES so the N+1 regression test can count DB hits.
+if ( ! defined( 'SAVEQUERIES' ) ) {
+	define( 'SAVEQUERIES', true );
+}
+
 $_tests_dir = getenv( 'WP_TESTS_DIR' ) ?: '/var/www/html/wp-content/plugins/wordpress-develop/tests/phpunit';
 
 if ( ! file_exists( $_tests_dir . '/includes/functions.php' ) ) {
