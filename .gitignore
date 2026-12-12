@@ -5,7 +5,6 @@ vendor/
 .DS_Store
 .phpunit.result.cache
 svn-local/
-development-log.md
 # Shell scripts: ignored by default, deploy scripts explicitly re-included
 *.sh
 !package-and-test.sh
