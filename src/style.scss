@@ -1,10 +1,325 @@
 /*
- * Notes screen styles.
+ * Notes dashboard styles.
  *
- * Phase 3 layers on DataViews conventions from the Gutenberg design system.
- * Keep custom styling to a minimum — use design tokens and component defaults.
+ * Minimal CSS: borrow WP admin typography and colours, lay out the two-pane
+ * body as a CSS grid, and give the cards + reactions enough affordance to
+ * read. Tokens come from the admin bar's CSS vars where available.
  */
 
-.gt-notes-dashboard-app {
-	padding: 1rem;
+.gt-notes-app {
+	padding: 1rem 0;
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	max-width: 1600px;
+}
+
+.gt-notes-app__header h1 {
+	margin: 0;
+	font-size: 1.5rem;
+}
+.gt-notes-app__summary {
+	margin: 0.25rem 0 0;
+	color: #50575e;
+}
+
+.gt-notes-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	align-items: center;
+	background: #fff;
+	padding: 0.75rem;
+	border: 1px solid #dcdcde;
+	border-radius: 4px;
+}
+.gt-notes-filters__segmented {
+	display: inline-flex;
+	gap: 0.25rem;
+}
+.gt-notes-filters__prefix {
+	color: #50575e;
+	margin-right: 0.25rem;
+}
+
+.gt-notes-app__body {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+	gap: 1rem;
+	align-items: start;
+
+	@media (max-width: 900px) {
+		grid-template-columns: 1fr;
+	}
+}
+.gt-notes-app__list,
+.gt-notes-app__panel {
+	min-height: 200px;
+}
+
+/* --- List --- */
+.gt-notes-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+}
+.gt-notes-list__empty {
+	background: #fff;
+	border: 1px dashed #dcdcde;
+	padding: 1.25rem;
+	color: #50575e;
+	border-radius: 4px;
+	text-align: center;
+}
+.gt-notes-list__empty--error {
+	color: #b32d2e;
+	border-color: #b32d2e;
+}
+
+.gt-notes-card {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	transition: border-color 0.15s;
+
+	&.is-selected {
+		border-color: #2271b1;
+		box-shadow: 0 0 0 1px #2271b1;
+	}
+}
+.gt-notes-card__click {
+	display: block !important;
+	width: 100%;
+	text-align: left !important;
+	padding: 0.9rem 1rem !important;
+	height: auto !important;
+	white-space: normal !important;
+	background: transparent !important;
+}
+.gt-notes-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+.gt-notes-card__title {
+	font-weight: 600;
+	font-size: 1rem;
+	color: #1d2327;
+}
+.gt-notes-card__meta {
+	color: #50575e;
+	font-size: 0.85rem;
+	margin: 0.2rem 0 0.5rem;
+}
+.gt-notes-card__chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin-bottom: 0.6rem;
+}
+.gt-notes-card__chip {
+	background: #f0f0f1;
+	color: #1d2327;
+	font-size: 0.75rem;
+	border-radius: 999px;
+	padding: 0.15rem 0.55rem;
+}
+.gt-notes-card__footer {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	flex-wrap: wrap;
+	font-size: 0.85rem;
+	color: #50575e;
+}
+.gt-notes-card__counts {
+	display: inline-flex;
+	gap: 0.6rem;
+	align-items: center;
+}
+.gt-notes-card__open {
+	color: #2271b1;
+}
+.gt-notes-card__participants {
+	display: inline-flex;
+	gap: -0.25rem;
+	margin-left: auto;
+
+	.gt-notes-avatar + .gt-notes-avatar {
+		margin-left: -6px;
+	}
+}
+.gt-notes-card__activity {
+	min-width: 5em;
+	text-align: right;
+}
+
+/* --- Badges --- */
+.gt-notes-badge {
+	display: inline-block;
+	padding: 0.1rem 0.5rem;
+	border-radius: 4px;
+	font-size: 0.72rem;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+	border: 1px solid transparent;
+}
+.gt-notes-badge--draft    { background: #f0f0f1; color: #1d2327; }
+.gt-notes-badge--pending  { background: #fcf0d3; color: #7a4f00; }
+.gt-notes-badge--future   { background: #e5f0fb; color: #2271b1; border-color: #c5def1; }
+.gt-notes-badge--publish  { background: #e6f6eb; color: #185e2d; border-color: #c5e5ce; }
+.gt-notes-badge--private  { background: #f4f0fa; color: #5a2d82; }
+
+/* --- Avatars --- */
+.gt-notes-avatar {
+	display: inline-block;
+	border-radius: 50%;
+	vertical-align: middle;
+	border: 2px solid #fff;
+	box-shadow: 0 0 0 1px #dcdcde;
+}
+.gt-notes-avatar--initials {
+	background: #c7c7cc;
+	color: #fff;
+	font-size: 0.7rem;
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* --- Panel --- */
+.gt-notes-panel {
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 6px;
+	padding: 1rem 1.25rem;
+	position: sticky;
+	top: 46px; // leave room for admin bar
+}
+.gt-notes-panel--empty {
+	color: #50575e;
+	text-align: center;
+	padding: 2rem;
+}
+.gt-notes-panel__header {
+	border-bottom: 1px solid #f0f0f1;
+	padding-bottom: 0.75rem;
+	margin-bottom: 0.75rem;
+}
+.gt-notes-panel__title {
+	margin: 0 0 0.5rem;
+	font-size: 1.15rem;
+}
+.gt-notes-panel__actions {
+	display: inline-flex;
+	gap: 0.5rem;
+	margin-bottom: 0.5rem;
+}
+.gt-notes-panel__summary {
+	margin: 0;
+	color: #50575e;
+	font-size: 0.85rem;
+}
+.gt-notes-panel__empty {
+	color: #50575e;
+	text-align: center;
+	padding: 1.5rem;
+}
+
+.gt-notes-group {
+	margin-top: 1rem;
+}
+.gt-notes-group.is-unattached .gt-notes-group__label {
+	color: #b32d2e;
+}
+.gt-notes-group__label {
+	margin: 0 0 0.25rem;
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: #50575e;
+}
+.gt-notes-group__excerpt {
+	margin: 0 0 0.75rem;
+	padding: 0.5rem 0.75rem;
+	background: #f6f7f7;
+	border-left: 3px solid #dcdcde;
+	font-style: italic;
+	color: #50575e;
+}
+
+.gt-notes-thread {
+	margin-bottom: 1rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px dashed #f0f0f1;
+
+	&:last-child {
+		border-bottom: none;
+	}
+}
+.gt-notes-thread.is-resolved {
+	opacity: 0.65;
+}
+.gt-notes-thread__replies {
+	margin-left: 1.5rem;
+	border-left: 2px solid #f0f0f1;
+	padding-left: 0.75rem;
+	margin-top: 0.5rem;
+}
+
+.gt-notes-note + .gt-notes-note {
+	margin-top: 0.75rem;
+}
+.gt-notes-note__header {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+	font-size: 0.85rem;
+	color: #50575e;
+}
+.gt-notes-note__author {
+	font-weight: 600;
+	color: #1d2327;
+}
+.gt-notes-note__content {
+	margin: 0.4rem 0 0.4rem calc(28px + 0.5rem);
+	color: #1d2327;
+	line-height: 1.5;
+}
+
+/* --- Reactions --- */
+.gt-notes-reactions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem;
+	margin-left: calc(28px + 0.5rem);
+}
+.gt-notes-reaction {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.2rem;
+	padding: 0.1rem 0.4rem;
+	border: 1px solid #dcdcde;
+	border-radius: 999px;
+	background: #fff;
+	font-size: 0.85rem;
+	min-height: 1.5em;
+
+	&.is-mine {
+		border-color: #2271b1;
+		background: #eaf2fa;
+	}
+	&.is-empty {
+		opacity: 0.4;
+	}
+}
+.gt-notes-reaction__count {
+	font-size: 0.75rem;
+	color: #50575e;
+	font-variant-numeric: tabular-nums;
 }

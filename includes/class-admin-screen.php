@@ -56,7 +56,7 @@ final class Admin_Screen {
 
 		wp_enqueue_style(
 			'gt-notes-dashboard-admin',
-			GT_NOTES_DASHBOARD_PLUGIN_URL . 'build/index.css',
+			GT_NOTES_DASHBOARD_PLUGIN_URL . 'build/style-index.css',
 			[ 'wp-components' ],
 			$asset['version']
 		);
@@ -65,11 +65,45 @@ final class Admin_Screen {
 			'gt-notes-dashboard-admin',
 			'GT_NOTES_DASHBOARD',
 			[
+				'restRoot'      => esc_url_raw( rest_url() ),
 				'restNamespace' => Rest_Posts_Controller::NAMESPACE,
-				'postTypes'     => Plugin::post_types_with_notes(),
-				'reactions'     => gt_notes_dashboard_reactions(),
+				'restNonce'     => wp_create_nonce( 'wp_rest' ),
+				'postTypes'     => array_values(
+					array_map(
+						static function ( string $type ): array {
+							$object = get_post_type_object( $type );
+							return [
+								'slug'  => $type,
+								'label' => $object ? $object->labels->singular_name : $type,
+							];
+						},
+						Plugin::post_types_with_notes()
+					)
+				),
+				'postStatuses'  => self::public_post_statuses(),
+				'reactions'     => (object) gt_notes_dashboard_reactions(),
+				'currentUserId' => get_current_user_id(),
+				'adminUrl'      => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
 			]
 		);
+	}
+
+	/**
+	 * Post-status options the filter dropdown offers.
+	 *
+	 * @return array<int, array{slug:string,label:string}>
+	 */
+	private static function public_post_statuses(): array {
+		$out = [];
+		foreach ( get_post_stati( [], 'objects' ) as $slug => $status ) {
+			if ( in_array( $slug, [ 'draft', 'pending', 'future', 'publish', 'private' ], true ) ) {
+				$out[] = [
+					'slug'  => (string) $slug,
+					'label' => (string) $status->label,
+				];
+			}
+		}
+		return $out;
 	}
 
 	/**

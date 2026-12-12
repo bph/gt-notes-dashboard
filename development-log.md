@@ -109,6 +109,34 @@ Writes normalise to array; older/partial blocks may still carry scalars. Our `Bl
 - `rest_authorization_required_code()` returns 401 for logged-out, 403 for logged-in-but-insufficient. Earlier scaffold test asserted 401 for a subscriber; was wrong — fixed to 403.
 - `wp_insert_post()` without an explicit `post_modified_gmt` leaves the value at `0000-00-00 00:00:00`, which `mysql_to_rfc3339()` returns as `"-0001-11-30T00:00:00"`. Noticed in the live spike response; not a blocker, but data cleanup in phase 3 seed mu-plugin should pass explicit timestamps.
 
+## 2026-12-12 — Phase 3 build (DataViews-ish admin screen)
+
+### What shipped
+
+React app mounted on `admin.php?page=gt-notes-dashboard`, with:
+
+- `FiltersToolbar` — Notes status (Open / Resolved / All segmented control), Post status dropdown, search box, sort dropdown.
+- `PostsList` — custom card layout matching the mockup (title, status badge, author · edited, block chips, open/resolved counts, participant avatars, reaction total, relative time).
+- `PostPanel` — selected post's notes grouped by block, with quoted block excerpt, threads with indented replies, and a reaction row per note (viewer's own reactions highlighted).
+- Deep linking via `?post=N` + popstate support (URL stays in sync, back/forward works).
+- `tests/mu-plugin/test-helpers.php` seeder — 4 realistic posts (Spring collection draft, Pricing update pending, December newsletter scheduled, Contributor day recap published). Idempotent via a `_gt_notes_dashboard_seed` post meta key.
+
+### Deliberate deviations from SPEC.md §4.1
+
+- **Not using DataViews.** SPEC said "DataViews list layout" for the post cards. Each card is almost entirely custom (block chips, open/resolved split, participant avatars, reaction totals, relative time). Building that on top of DataViews meant fighting its field model; a custom card list was less machinery and matches the mockup exactly. Revisit if we add bulk actions or saved views — then DataViews earns its keep.
+
+### Insights
+
+**wp-env mapping needs a restart when the target file is created after `wp-env start`.** The mu-plugin bind-mount is resolved once at container start. The scaffold shipped with a 541-byte stub; when I enlarged it to ~5 KB, the container still saw size=0 and `cat` reported "No such file or directory". `npx wp-env start --update` fixed it. Watch for this any time a mapped file is added or replaced wholesale.
+
+**wp-scripts emits `style-index.css`, not `index.css`.** The default behaviour for an `index.js` entry that imports `./style.scss`. The admin screen scaffold enqueued `build/index.css` — silently 404'd, no error, just unstyled React. If the app ever looks like 1996 wp-admin, the CSS enqueue path is the first thing to check.
+
+**`humanTimeDiff` throws on `-0001-11-30T00:00:00`.** Posts inserted via `wp_insert_post()` without an explicit `post_modified_gmt` land with `0000-00-00 00:00:00` in the column; `mysql_to_rfc3339()` converts that to `-0001-11-30T00:00:00`; `new Date(...)` on that is a valid Date but the component threw downstream. Guarded in `PostsList.jsx` with a sentinel `d.getFullYear() < 1970` check before calling `humanTimeDiff`.
+
+**`wp_localize_script` serialises associative arrays as JS arrays if the keys look numeric.** This bit us (again) with reactions: `[ '2764' => ... ]` round-trips as `{ 0: ..., 1: ... }` on the client. Cast to `(object)` before localising (`wp_localize_script(..., [ 'reactions' => (object) $map ])`) to force an object literal. Related to the phase-2 numeric-string-key coercion: PHP's loose typing bites us at every serialization boundary.
+
+**Full REST config in one localized blob.** `restRoot`, `restNamespace`, `restNonce`, `postTypes`, `postStatuses`, `reactions`, `currentUserId`, `adminUrl` all in `window.GT_NOTES_DASHBOARD`. `api-fetch` middlewares (`createRootURLMiddleware`, `createNonceMiddleware`) wire this once; feature code just calls `apiFetch({ path })`. Keep it that way — resist the urge to sprinkle fetch URLs around components.
+
 ## Branding / slug
 
 - Display name: **GT Notes Dashboard**

@@ -1,9 +1,13 @@
 <?php
 /**
- * wp-env mu-plugin that seeds a couple of example posts with notes + reactions.
+ * wp-env mu-plugin that seeds editorial content so the Notes screen has
+ * something realistic to render for manual testing.
  *
- * Mounted via .wp-env.json. Phase 1 fleshes this out with realistic data so
- * the admin screen and dashboard widget have something to render.
+ * Mounted via .wp-env.json. Trigger with:
+ *   http://localhost:8888/wp-admin/?gt_notes_dashboard_seed=1
+ *
+ * Idempotent: delete all prior seed content first (looks at the meta key
+ * _gt_notes_dashboard_seed=1), then rebuild. Safe to re-run.
  */
 
 declare( strict_types=1 );
@@ -17,6 +21,246 @@ add_action(
 		if ( ! isset( $_GET['gt_notes_dashboard_seed'] ) ) {
 			return;
 		}
-		// TODO(phase-1): create posts, insert note comments, insert reactions.
+
+		gt_notes_dashboard_seed();
+
+		wp_safe_redirect( admin_url( 'admin.php?page=gt-notes-dashboard' ) );
+		exit;
 	}
 );
+
+function gt_notes_dashboard_seed(): void {
+	// Clear previous seed posts (and cascade their notes + reactions).
+	$prior = get_posts(
+		[
+			'post_type'      => 'any',
+			'post_status'    => 'any',
+			'posts_per_page' => -1,
+			'meta_key'       => '_gt_notes_dashboard_seed',
+			'meta_value'     => '1',
+			'fields'         => 'ids',
+		]
+	);
+	foreach ( $prior as $pid ) {
+		wp_delete_post( $pid, true );
+	}
+
+	// Ensure we have a cast of users with distinct names.
+	$cast = [
+		'maya'  => [ 'Maya Chen', 'editor' ],
+		'jonas' => [ 'Jonas Weber', 'editor' ],
+		'priya' => [ 'Priya Nair', 'editor' ],
+		'sam'   => [ 'Sam Okafor', 'editor' ],
+		'lena'  => [ 'Lena Fischer', 'editor' ],
+	];
+	$users = [];
+	foreach ( $cast as $login => [ $name, $role ] ) {
+		$u = get_user_by( 'login', $login );
+		if ( ! $u ) {
+			$id = wp_insert_user(
+				[
+					'user_login'   => $login,
+					'user_email'   => $login . '@example.test',
+					'user_pass'    => wp_generate_password( 20 ),
+					'display_name' => $name,
+					'role'         => $role,
+				]
+			);
+			if ( is_wp_error( $id ) ) {
+				continue;
+			}
+			$u = get_userdata( $id );
+		}
+		$users[ $login ] = (int) $u->ID;
+	}
+
+	$admin_id = get_users( [ 'role' => 'administrator', 'number' => 1, 'fields' => 'ids' ] )[0] ?? 1;
+
+	// --- Post 1: Spring Collection Launch (draft) ----------------------
+	$spring_id = wp_insert_post(
+		[
+			'post_title'   => 'Spring Collection Launch',
+			'post_status'  => 'draft',
+			'post_author'  => $users['maya'] ?? $admin_id,
+			'post_content' => '', // filled after note IDs exist
+		]
+	);
+	update_post_meta( $spring_id, '_gt_notes_dashboard_seed', '1' );
+	gt_notes_dashboard_seed_set_modified( $spring_id, '-12 minutes' );
+
+	$spring_note_a = gt_notes_dashboard_seed_note( $spring_id, $users['maya'], 'Can we swap this hero image for one from the spring shoot? This one feels dated.', '-12 minutes' );
+	gt_notes_dashboard_seed_note( $spring_id, $users['jonas'], 'Good call. I\'ll pull it from the media library this afternoon.', '-8 minutes', $spring_note_a );
+	gt_notes_dashboard_seed_note( $spring_id, $users['maya'], 'Thanks! Please use the landscape crop.', '-5 minutes', $spring_note_a );
+	foreach ( [ [ 'maya', '2764', '-11 minutes' ], [ 'jonas', '2764', '-10 minutes' ], [ 'priya', '1f440', '-9 minutes' ], [ 'priya', '1f44d', '-7 minutes' ] ] as [$u,$key,$when] ) {
+		gt_notes_dashboard_seed_reaction( $spring_id, $spring_note_a, $users[ $u ], $key, $when );
+	}
+
+	$spring_note_b = gt_notes_dashboard_seed_note( $spring_id, $users['priya'], 'Could we shorten this to two sentences?', '-40 minutes' );
+	gt_notes_dashboard_seed_reaction( $spring_id, $spring_note_b, $users['maya'], '2764', '-38 minutes' );
+	gt_notes_dashboard_seed_reaction( $spring_id, $spring_note_b, $users['priya'], '1f440', '-39 minutes' );
+
+	// Resolved note: a prior thread that was closed out.
+	$spring_resolved = gt_notes_dashboard_seed_note( $spring_id, $users['jonas'], 'Typo in subhead — fixed in the last revision.', '-3 hours', 0, true );
+
+	wp_update_post(
+		[
+			'ID'           => $spring_id,
+			'post_content' => gt_notes_dashboard_seed_content(
+				[
+					[ 'core/cover',     'Spring is here: meet the new collection.', [ $spring_note_a, $spring_resolved ] ],
+					[ 'core/paragraph', 'Our designers spent the winter rethinking every piece…', [ $spring_note_b ] ],
+				]
+			),
+		]
+	);
+
+	// --- Post 2: Pricing Update for 2027 (pending) ----------------------
+	$pricing_id = wp_insert_post(
+		[
+			'post_title'   => 'Pricing Update for 2027',
+			'post_status'  => 'pending',
+			'post_author'  => $users['priya'] ?? $admin_id,
+			'post_content' => '',
+		]
+	);
+	update_post_meta( $pricing_id, '_gt_notes_dashboard_seed', '1' );
+	gt_notes_dashboard_seed_set_modified( $pricing_id, '-1 hour' );
+
+	$pn_a = gt_notes_dashboard_seed_note( $pricing_id, $users['priya'], 'Numbers in row 3 need legal review.', '-1 hour' );
+	gt_notes_dashboard_seed_note( $pricing_id, $users['jonas'], 'Flagging legal now.', '-55 minutes', $pn_a );
+	foreach ( [ 'priya' => '2764', 'sam' => '1f440', 'jonas' => '1f44d' ] as $u => $k ) {
+		gt_notes_dashboard_seed_reaction( $pricing_id, $pn_a, $users[ $u ], $k, '-50 minutes' );
+	}
+
+	$pn_b = gt_notes_dashboard_seed_note( $pricing_id, $users['sam'], 'Add a footnote about billing cycle changes.', '-45 minutes' );
+	gt_notes_dashboard_seed_reaction( $pricing_id, $pn_b, $users['priya'], '2795', '-44 minutes' );
+	gt_notes_dashboard_seed_reaction( $pricing_id, $pn_b, $users['jonas'], '2795', '-43 minutes' );
+	gt_notes_dashboard_seed_reaction( $pricing_id, $pn_b, $users['maya'], '2764', '-42 minutes' );
+
+	wp_update_post(
+		[
+			'ID'           => $pricing_id,
+			'post_content' => gt_notes_dashboard_seed_content(
+				[
+					[ 'core/paragraph', 'Effective January 1, 2027 our pricing changes as follows…', [ $pn_a ] ],
+					[ 'core/table',     'Tier A / Tier B / Tier C pricing table.',                  [ $pn_b ] ],
+				]
+			),
+		]
+	);
+
+	// --- Post 3: December Newsletter (scheduled) -----------------------
+	$news_id = wp_insert_post(
+		[
+			'post_title'   => 'December Newsletter',
+			'post_status'  => 'future',
+			'post_date'    => gmdate( 'Y-m-d H:i:s', strtotime( '+5 days' ) ),
+			'post_date_gmt'=> gmdate( 'Y-m-d H:i:s', strtotime( '+5 days' ) ),
+			'post_author'  => $users['sam'] ?? $admin_id,
+			'post_content' => '',
+		]
+	);
+	update_post_meta( $news_id, '_gt_notes_dashboard_seed', '1' );
+	gt_notes_dashboard_seed_set_modified( $news_id, '-3 hours' );
+
+	$nn = gt_notes_dashboard_seed_note( $news_id, $users['sam'], 'Needs a stronger opening headline.', '-3 hours' );
+	gt_notes_dashboard_seed_reaction( $news_id, $nn, $users['sam'], '1f440', '-2 hours' );
+
+	wp_update_post(
+		[
+			'ID'           => $news_id,
+			'post_content' => gt_notes_dashboard_seed_content(
+				[
+					[ 'core/heading',   'Welcome to the December edition',  [ $nn ] ],
+				]
+			),
+		]
+	);
+
+	// --- Post 4: Contributor Day Recap (published) ---------------------
+	$recap_id = wp_insert_post(
+		[
+			'post_title'   => 'Contributor Day Recap',
+			'post_status'  => 'publish',
+			'post_author'  => $users['lena'] ?? $admin_id,
+			'post_content' => '',
+		]
+	);
+	update_post_meta( $recap_id, '_gt_notes_dashboard_seed', '1' );
+	gt_notes_dashboard_seed_set_modified( $recap_id, '-1 day' );
+
+	$rn = gt_notes_dashboard_seed_note( $recap_id, $users['lena'], 'Attendee count was higher — update the number.', '-1 day' );
+	foreach ( [ 'lena' => '1f389', 'maya' => '2764', 'jonas' => '1f389', 'priya' => '1f680', 'sam' => '2764', 'lena' => '1f680', 'maya' => '1f440' ] as $u => $k ) {
+		gt_notes_dashboard_seed_reaction( $recap_id, $rn, $users[ $u ], $k, '-20 hours' );
+	}
+	// Pretend one prior thread was resolved yesterday.
+	gt_notes_dashboard_seed_note( $recap_id, $users['maya'], 'Spelling fix in para 2 — done.', '-28 hours', 0, true );
+
+	wp_update_post(
+		[
+			'ID'           => $recap_id,
+			'post_content' => gt_notes_dashboard_seed_content(
+				[
+					[ 'core/paragraph', 'Contributor Day in 2026 saw 423 participants across ten tracks…', [ $rn ] ],
+				]
+			),
+		]
+	);
+}
+
+function gt_notes_dashboard_seed_set_modified( int $post_id, string $when ): void {
+	$ts = gmdate( 'Y-m-d H:i:s', strtotime( $when ) );
+	global $wpdb;
+	$wpdb->update(
+		$wpdb->posts,
+		[ 'post_modified' => $ts, 'post_modified_gmt' => $ts ],
+		[ 'ID' => $post_id ]
+	);
+	clean_post_cache( $post_id );
+}
+
+function gt_notes_dashboard_seed_note( int $post_id, int $user_id, string $body, string $when = 'now', int $parent = 0, bool $resolved = false ): int {
+	$ts = gmdate( 'Y-m-d H:i:s', strtotime( $when ) );
+	return (int) wp_insert_comment(
+		[
+			'comment_post_ID'  => $post_id,
+			'comment_type'     => 'note',
+			'comment_content'  => $body,
+			'user_id'          => $user_id,
+			'comment_author'   => wp_get_user_contact_methods() ? ( get_userdata( $user_id )->display_name ?? '' ) : '',
+			'comment_approved' => $resolved ? '1' : '0',
+			'comment_parent'   => $parent,
+			'comment_date'     => $ts,
+			'comment_date_gmt' => $ts,
+		]
+	);
+}
+
+function gt_notes_dashboard_seed_reaction( int $post_id, int $note_id, int $user_id, string $hex_key, string $when = 'now' ): int {
+	$ts = gmdate( 'Y-m-d H:i:s', strtotime( $when ) );
+	return (int) wp_insert_comment(
+		[
+			'comment_post_ID'  => $post_id,
+			'comment_type'     => 'reaction',
+			'comment_content'  => $hex_key,
+			'user_id'          => $user_id,
+			'comment_approved' => '1',
+			'comment_parent'   => $note_id,
+			'comment_date'     => $ts,
+			'comment_date_gmt' => $ts,
+		]
+	);
+}
+
+/**
+ * @param array<int, array{0:string,1:string,2:int[]}> $blocks
+ */
+function gt_notes_dashboard_seed_content( array $blocks ): string {
+	$out = '';
+	foreach ( $blocks as [$name, $text, $note_ids] ) {
+		$attrs = wp_json_encode( [ 'metadata' => [ 'noteId' => array_values( array_map( 'intval', $note_ids ) ) ] ] );
+		$esc   = esc_html( $text );
+		$out  .= "<!-- wp:{$name} {$attrs} -->\n<p>{$esc}</p>\n<!-- /wp:{$name} -->\n\n";
+	}
+	return $out;
+}
