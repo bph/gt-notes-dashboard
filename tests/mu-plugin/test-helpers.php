@@ -107,7 +107,15 @@ function gt_notes_dashboard_seed(): void {
 			'ID'           => $spring_id,
 			'post_content' => gt_notes_dashboard_seed_content(
 				[
-					[ 'core/cover',     'Spring is here: meet the new collection.', [ $spring_note_a, $spring_resolved ] ],
+					// NOTE: core/cover was in the seed originally to match the
+					// mockup, but a noted cover triggers the editor validator
+					// unless the inner paragraph also carries matching inline
+					// <mark data-id=…> markers that core's notes feature
+					// expects. Using core/heading for the hero line avoids
+					// that round-trip problem; the dashboard still shows a
+					// distinct block-label chip ("Heading").
+					[ 'core/heading',   'Spring is here: meet the new collection.', [ $spring_note_a ] ],
+					[ 'core/paragraph', 'Previous subhead (now resolved).',          [ $spring_resolved ] ],
 					[ 'core/paragraph', 'Our designers spent the winter rethinking every piece…', [ $spring_note_b ] ],
 				]
 			),
@@ -258,9 +266,55 @@ function gt_notes_dashboard_seed_reaction( int $post_id, int $note_id, int $user
 function gt_notes_dashboard_seed_content( array $blocks ): string {
 	$out = '';
 	foreach ( $blocks as [$name, $text, $note_ids] ) {
-		$attrs = wp_json_encode( [ 'metadata' => [ 'noteId' => array_values( array_map( 'intval', $note_ids ) ) ] ] );
-		$esc   = esc_html( $text );
-		$out  .= "<!-- wp:{$name} {$attrs} -->\n<p>{$esc}</p>\n<!-- /wp:{$name} -->\n\n";
+		$out .= gt_notes_dashboard_seed_block( $name, $text, $note_ids );
 	}
 	return $out;
+}
+
+/**
+ * Serialize one block in a form the block editor validates.
+ *
+ * Earlier iteration lazily wrapped every block as <p>text</p>, which only
+ * validates for core/paragraph. The editor flagged core/table and core/heading
+ * as "Block contains unexpected or invalid content" and offered an empty-
+ * block recovery. This helper emits the minimum inner HTML each block type
+ * expects. Keep the inner markup in sync with core's block.json save output.
+ */
+function gt_notes_dashboard_seed_block( string $name, string $text, array $note_ids ): string {
+	$attrs = wp_json_encode( [ 'metadata' => [ 'noteId' => array_values( array_map( 'intval', $note_ids ) ) ] ] );
+	$esc   = esc_html( $text );
+
+	switch ( $name ) {
+		case 'core/heading':
+			$inner = "<h2 class=\"wp-block-heading\">{$esc}</h2>";
+			break;
+
+		case 'core/table':
+			$inner = "<figure class=\"wp-block-table\"><table><tbody><tr><td>{$esc}</td></tr></tbody></table></figure>";
+			break;
+
+		case 'core/cover':
+			// A cover without an image/colour validates only if dimRatio +
+			// overlay classes are present. Inner paragraph is kept minimal
+			// (no fontSize / placeholder attrs — those only exist at edit
+			// time and break the round-trip validator). The noteId sits on
+			// the cover itself, which is what our grouper reads.
+			$cover_attrs = wp_json_encode(
+				[
+					'dimRatio' => 50,
+					'metadata' => [ 'noteId' => array_values( array_map( 'intval', $note_ids ) ) ],
+				]
+			);
+			return "<!-- wp:cover {$cover_attrs} -->\n"
+				. "<div class=\"wp-block-cover\"><span aria-hidden=\"true\" class=\"wp-block-cover__background has-background-dim-50 has-background-dim\"></span><div class=\"wp-block-cover__inner-container\"><!-- wp:paragraph {\"align\":\"center\"} -->\n"
+				. "<p class=\"has-text-align-center\">{$esc}</p>\n"
+				. "<!-- /wp:paragraph --></div></div>\n"
+				. "<!-- /wp:cover -->\n\n";
+
+		case 'core/paragraph':
+		default:
+			$inner = "<p>{$esc}</p>";
+	}
+
+	return "<!-- wp:{$name} {$attrs} -->\n{$inner}\n<!-- /wp:{$name} -->\n\n";
 }

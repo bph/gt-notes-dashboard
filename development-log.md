@@ -163,6 +163,37 @@ hand-rolling it* and reach for the design system — but only after checking
 ToggleGroupControl is for mutually-exclusive filters. We'd used the first for
 the second — hence the mismatch.
 
+## 2026-12-13 — Seeder block-markup lessons
+
+Opening the "Pricing Update for 2027" seed post in the editor surfaced "Block
+contains unexpected or invalid content" with an Attempt Recovery that
+emptied the table. Root cause: my seeder was wrapping every block as
+`<p>text</p>` regardless of block type. `core/paragraph` happens to tolerate
+that; `core/table`, `core/heading`, and `core/cover` do not — the editor
+re-parses the saved HTML and compares it to the block's expected save shape,
+and any mismatch flags the block as corrupted.
+
+Fixes, in order of pain discovered:
+
+- **`core/heading`** needs `<h2 class="wp-block-heading">…</h2>`. Simple.
+- **`core/table`** needs the figure/table/tbody/tr/td wrapping:
+  `<figure class="wp-block-table"><table><tbody><tr><td>…</td></tr></tbody></table></figure>`.
+- **`core/cover`** needs `dimRatio` plus overlay span classes, and its inner
+  paragraph must be minimal (no `fontSize`, no `placeholder`). Attributes
+  that only exist at edit time don't round-trip through the save validator.
+- **Even a *valid* `core/cover` broke** when it had a `metadata.noteId` on it
+  — core's notes feature expects an inline `<mark data-id="…">` in the
+  noted block's text, and without that the round-trip validator fails. I
+  didn't spelunk the client-side note-format schema; dropped `core/cover`
+  from the seed and used `core/heading` for the hero line instead.
+
+Insight: block-markup round-tripping is brittle at exactly the level of
+attributes you don't notice adding in the editor UI. If you're hand-rolling
+block HTML (seeders, migrations, fixtures), serialize a *real* editor-created
+block once and copy that as the template — don't improvise. Better long-term:
+build blocks as PHP arrays and call `serialize_blocks()`, which inherits
+core's own round-trip logic.
+
 ## Branding / slug
 
 - Display name: **GT Notes Dashboard**
