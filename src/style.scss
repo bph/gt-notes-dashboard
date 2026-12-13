@@ -24,22 +24,26 @@
 }
 
 .gt-notes-filters {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.5rem;
-	align-items: center;
 	background: #fff;
-	padding: 0.75rem;
+	padding: 0.5rem 0.75rem;
 	border: 1px solid #dcdcde;
 	border-radius: 4px;
+	align-items: center;
+
+	// SelectControl "side" label: force the label column to not shrink and
+	// keep a consistent tone so the row reads as a toolbar, not a form.
+	.components-input-control__label,
+	.components-base-control__label {
+		color: #50575e;
+		font-weight: 400;
+		margin: 0 0.5rem 0 0;
+	}
 }
-.gt-notes-filters__segmented {
-	display: inline-flex;
-	gap: 0.25rem;
-}
-.gt-notes-filters__prefix {
-	color: #50575e;
-	margin-right: 0.25rem;
+.gt-notes-filters__search {
+	margin-left: auto;
+	min-width: 220px;
+	max-width: 320px;
+	flex: 1 1 220px;
 }
 
 .gt-notes-app__body {

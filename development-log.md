@@ -137,6 +137,32 @@ React app mounted on `admin.php?page=gt-notes-dashboard`, with:
 
 **Full REST config in one localized blob.** `restRoot`, `restNamespace`, `restNonce`, `postTypes`, `postStatuses`, `reactions`, `currentUserId`, `adminUrl` all in `window.GT_NOTES_DASHBOARD`. `api-fetch` middlewares (`createRootURLMiddleware`, `createNonceMiddleware`) wire this once; feature code just calls `apiFetch({ path })`. Keep it that way — resist the urge to sprinkle fetch URLs around components.
 
+## 2026-12-13 — Filter toolbar redesign
+
+First-pass toolbar mixed three component vocabularies in one row: a Button
+(variant=primary, black pill) next to two Button (variant=tertiary, blue
+links) for the segmented filter, inset `prefix` spans on SelectControl that
+wrapped onto two lines, and a plain TextControl for search with no icon.
+Reader-of-screen pointed this out — fair cop.
+
+Replaced with the proper Gutenberg Design System primitives:
+- `__experimentalToggleGroupControl` + `__experimentalToggleGroupControlOption`
+  for Open/Resolved/All — single segmented control, consistent visual weight,
+  the "selected" state is a design-system highlight, not a different button variant.
+- `SearchControl` for the search box — gets the magnifying-glass icon and the
+  clear button for free.
+- `SelectControl` with `labelPosition="side"` for Status / Sort — side labels
+  render cleanly in-line (SMALL CAPS by component default) and the "Post status:"
+  wrap is gone.
+- All wrapped in `__experimentalHStack` so spacing/alignment come from tokens,
+  not hand-rolled gap math.
+
+Insight: when a UI "looks off," the fastest fix is almost always *stop
+hand-rolling it* and reach for the design system — but only after checking
+*which* primitive matches the role. Button-with-variant is for actions;
+ToggleGroupControl is for mutually-exclusive filters. We'd used the first for
+the second — hence the mismatch.
+
 ## Branding / slug
 
 - Display name: **GT Notes Dashboard**
