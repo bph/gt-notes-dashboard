@@ -1,18 +1,12 @@
 /**
- * Filters row above the dashboard.
+ * Filter row above the dashboard.
  *
- * Uses Gutenberg Design System primitives so the toolbar inherits the editor's
- * sizing, focus rings, and spacing tokens:
- *
- *  - ToggleGroupControl (+ ToggleGroupControlOption) for the Open/Resolved/All
- *    segmented control — one consistent visual for a mutually-exclusive filter,
- *    instead of mixing a primary button with two link-style ones.
- *  - SearchControl for the search input — gets the magnifying-glass icon and
- *    clear button for free.
- *  - SelectControl kept for Post status and Sort, with side-labels so the
- *    prefix doesn't wrap under the control.
- *
- * Laid out in a flex row with consistent 40px control height.
+ * Models the Site Editor / DataViews filter bar pattern: search on the left,
+ * a proper segmented toggle for the one mutually-exclusive dimension, and
+ * compact value-only dropdowns for the rest. No "STATUS:" / "SORT:" labels
+ * — the current value (Any status, Latest activity) carries the meaning on
+ * its own. One consistent control height, one horizontal row, single row of
+ * sentences no matter the viewport width within reason.
  */
 
 import {
@@ -42,16 +36,27 @@ export function FiltersToolbar( { value, onChange } ) {
 	return (
 		<HStack
 			className="gt-notes-filters"
-			alignment="left"
-			spacing={ 3 }
+			alignment="center"
+			spacing={ 2 }
 			wrap
 			role="toolbar"
 			aria-label={ __( 'Notes filters', 'gt-notes-dashboard' ) }
 		>
+			<div className="gt-notes-filters__search">
+				<SearchControl
+					__nextHasNoMarginBottom
+					size="compact"
+					label={ __( 'Search posts', 'gt-notes-dashboard' ) }
+					placeholder={ __( 'Search posts…', 'gt-notes-dashboard' ) }
+					value={ value.search ?? '' }
+					onChange={ ( v ) => onChange( { search: v } ) }
+				/>
+			</div>
+
 			<ToggleGroupControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				isBlock={ false }
+				isBlock
 				label={ __( 'Show', 'gt-notes-dashboard' ) }
 				hideLabelFromVision
 				value={ value.note_status ?? 'open' }
@@ -65,8 +70,8 @@ export function FiltersToolbar( { value, onChange } ) {
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				labelPosition="side"
-				label={ __( 'Status', 'gt-notes-dashboard' ) }
+				label={ __( 'Post status', 'gt-notes-dashboard' ) }
+				hideLabelFromVision
 				value={ value.post_status ?? '' }
 				options={ postStatusOptions }
 				onChange={ ( v ) => onChange( { post_status: v } ) }
@@ -75,23 +80,12 @@ export function FiltersToolbar( { value, onChange } ) {
 			<SelectControl
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
-				labelPosition="side"
 				label={ __( 'Sort', 'gt-notes-dashboard' ) }
+				hideLabelFromVision
 				value={ value.orderby ?? 'activity' }
 				options={ ORDER_OPTIONS }
 				onChange={ ( v ) => onChange( { orderby: v } ) }
 			/>
-
-			<div className="gt-notes-filters__search">
-				<SearchControl
-					__nextHasNoMarginBottom
-					size="compact"
-					label={ __( 'Search posts', 'gt-notes-dashboard' ) }
-					placeholder={ __( 'Search posts…', 'gt-notes-dashboard' ) }
-					value={ value.search ?? '' }
-					onChange={ ( v ) => onChange( { search: v } ) }
-				/>
-			</div>
 		</HStack>
 	);
 }
