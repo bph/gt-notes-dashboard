@@ -194,6 +194,32 @@ block once and copy that as the template — don't improvise. Better long-term:
 build blocks as PHP arrays and call `serialize_blocks()`, which inherits
 core's own round-trip logic.
 
+## 2026-12-14 — Phase 4 build (Dashboard widget)
+
+Server-rendered PHP widget on wp-admin's main Dashboard. Mirrors SPEC §4.2:
+summary line ("6 open · on 4 posts · 2 resolved this week"), top-5 open
+threads (author · post link · excerpt · time · replies · reactions), and a
+"View all notes →" footer linking into the full dashboard.
+
+### Pieces
+
+- `includes/class-dashboard-query.php` — `Dashboard_Query::summary(int $viewer_id, int $limit = 5)`. One WP_Comment_Query for all root notes across notes-supporting post types, filter by `edit_post` in PHP, aggregate counts, then hydrate the top-N with replies + reactions.
+- `includes/class-dashboard-widget.php` — render pipeline (summary / threads / empty state), reuses `gt_notes_dashboard_reactions()` for emoji rendering.
+- `assets/dashboard-widget.css` — tiny hand-written stylesheet; no build step. Enqueued only on `index.php` via `admin_enqueue_scripts`.
+- `tests/phpunit/test-dashboard-query.php` — 5 tests: subscriber empty, counts aggregate, cap + sort, permission filter, reply/reaction hydration.
+
+### Scope cut
+
+- No block-level grouping in the widget rows; the widget is a glanceable surface, not a full dashboard. If a thread's root carries multiple notes, the widget shows one line per root.
+- One query per hydrated thread (replies + reactions). Fine at N=5 — would batch with a single `type__in` query if we ever lift the cap.
+- No persistent cache. Dashboard loads are cheap and dropping a cache invalidation path saves one class.
+
+### Verified
+
+- Live on the Studio site: all 5 seeded threads render with correct counts, reactions, post links.
+- PHP lint clean on PHP 8.4.
+- PHPUnit not run (Docker off during build). Scheduled for next green run.
+
 ## Branding / slug
 
 - Display name: **GT Notes Dashboard**

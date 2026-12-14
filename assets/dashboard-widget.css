@@ -1,0 +1,80 @@
+/*
+ * Dashboard widget styles.
+ *
+ * Only loaded on the WP Dashboard (index.php). No tooling: tiny, stable CSS
+ * hand-written to match wp-admin tokens, so no build step needed.
+ */
+
+.gt-notes-widget__summary {
+	color: #50575e;
+	margin: 0 0 0.75em;
+}
+
+.gt-notes-widget__list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid #f0f0f1;
+}
+
+.gt-notes-widget__item {
+	padding: 0.65em 0;
+	border-bottom: 1px solid #f0f0f1;
+}
+
+.gt-notes-widget__meta {
+	font-size: 0.875em;
+}
+.gt-notes-widget__meta strong {
+	color: #1d2327;
+}
+.gt-notes-widget__meta a {
+	color: #2271b1;
+	text-decoration: none;
+}
+.gt-notes-widget__meta a:hover,
+.gt-notes-widget__meta a:focus {
+	text-decoration: underline;
+}
+
+.gt-notes-widget__excerpt {
+	color: #1d2327;
+	margin: 0.25em 0 0.35em;
+	line-height: 1.4;
+}
+
+.gt-notes-widget__footer-row {
+	font-size: 0.8125em;
+	color: #50575e;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.35em;
+}
+.gt-notes-widget__sep {
+	color: #c7c7cc;
+}
+
+.gt-notes-widget__reaction {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.15em;
+	font-variant-numeric: tabular-nums;
+	padding: 0 0.25em;
+	border-radius: 999px;
+	background: #f6f7f7;
+}
+
+.gt-notes-widget__footer {
+	margin: 0.75em 0 0;
+	font-size: 0.875em;
+}
+.gt-notes-widget__footer a {
+	color: #2271b1;
+	text-decoration: none;
+	font-weight: 500;
+}
+.gt-notes-widget__footer a:hover,
+.gt-notes-widget__footer a:focus {
+	text-decoration: underline;
+}

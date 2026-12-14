@@ -157,11 +157,11 @@ Mockup: `docs/mockups/Dashboard-widget.dc.html`.
 
 ### v1 — shipping the dashboard
 
-1. Scaffold plugin, wp-env on 7.2, verify every **Verify** item against core
+1. ✅ Scaffold plugin, wp-env on 7.2, verify every **Verify** item against core
    source and record findings in this file.
-2. REST `GET /posts` with tests (PHPUnit via wp-env).
-3. Notes screen read-only with DataViews.
-4. Dashboard widget.
+2. ✅ REST `GET /posts` with tests (PHPUnit via wp-env).
+3. ✅ Notes screen read-only with DataViews.
+4. ✅ Dashboard widget.
 5. Writes (reactions, replies, resolve), if agreed.
 6. i18n, accessibility pass, readme.txt.
 

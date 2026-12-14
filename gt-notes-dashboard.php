@@ -31,6 +31,7 @@ require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-notes-query.php';
 require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-block-grouper.php';
 require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-rest-posts-controller.php';
 require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-admin-screen.php';
+require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-dashboard-query.php';
 require_once GT_NOTES_DASHBOARD_PLUGIN_DIR . 'includes/class-dashboard-widget.php';
 
 add_action( 'plugins_loaded', [ \GT\NotesDashboard\Plugin::class, 'boot' ] );

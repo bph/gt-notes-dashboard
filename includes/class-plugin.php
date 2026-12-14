@@ -23,6 +23,7 @@ final class Plugin {
 		add_action( 'rest_api_init', [ Rest_Posts_Controller::class, 'register' ] );
 		add_action( 'admin_menu', [ Admin_Screen::class, 'register' ] );
 		add_action( 'wp_dashboard_setup', [ Dashboard_Widget::class, 'register' ] );
+		add_action( 'admin_enqueue_scripts', [ Dashboard_Widget::class, 'enqueue_assets' ] );
 	}
 
 	/**
