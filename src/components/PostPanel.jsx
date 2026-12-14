@@ -25,21 +25,27 @@ function Avatar( { user, size = 28 } ) {
 
 function ReactionRow( { reactions } ) {
 	const map = getReactions();
+	// Only render reactions that someone actually used. Keeps the panel
+	// calm — the full 7-emoji picker belongs on an explicit "+" button
+	// when we add writes in phase 5. Iterate in canonical order (map key
+	// order) so the surviving pills stay stable across renders.
+	const used = Object.keys( map ).filter( ( key ) => ( reactions?.[ key ]?.count ?? 0 ) > 0 );
+	if ( used.length === 0 ) {
+		return null;
+	}
 	return (
 		<div className="gt-notes-reactions" role="list" aria-label={ __( 'Reactions', 'gt-notes-dashboard' ) }>
-			{ Object.keys( map ).map( ( key ) => {
-				const entry = reactions?.[ key ];
-				const count = entry?.count ?? 0;
-				const mine = entry?.mine ?? false;
+			{ used.map( ( key ) => {
+				const entry = reactions[ key ];
 				return (
 					<span
 						key={ key }
 						role="listitem"
-						className={ `gt-notes-reaction ${ mine ? 'is-mine' : '' } ${ count === 0 ? 'is-empty' : '' }` }
-						aria-label={ `${ map[ key ].label } (${ count })` }
+						className={ `gt-notes-reaction ${ entry.mine ? 'is-mine' : '' }` }
+						aria-label={ `${ map[ key ].label } (${ entry.count })` }
 					>
 						<span aria-hidden="true">{ map[ key ].char }</span>
-						{ count > 0 && <span className="gt-notes-reaction__count">{ count }</span> }
+						<span className="gt-notes-reaction__count">{ entry.count }</span>
 					</span>
 				);
 			} ) }
