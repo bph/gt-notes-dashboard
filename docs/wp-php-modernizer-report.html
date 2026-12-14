@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GT Notes Dashboard – Modern PHP report</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff; --fg: #1d2327; --muted: #646970; --border: #dcdcde; --panel: #f6f7f7;
+  --accent: #2271b1; --add-bg: #e6f4ea; --add-fg: #116329; --del-bg: #fcebea; --del-fg: #8a2424;
+  --warn-bg: #fcf0e3; --warn-fg: #8a4b0f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #16181b; --fg: #e8eaed; --muted: #a2a8b0; --border: #33373d; --panel: #1f2226;
+    --accent: #72aee6; --add-bg: #16301f; --add-fg: #8fdba5; --del-bg: #3a1c1c; --del-fg: #f2a5a5;
+    --warn-bg: #3a2a14; --warn-fg: #f0c27b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { margin: 0 0 4px; font-size: 1.75rem; }
+h2 { font-size: 1.25rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 0 0 12px; overflow-wrap: anywhere; }
+.meta, .hint { color: var(--muted); margin: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.filter { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; cursor: pointer; background: var(--panel); }
+.badge { display: inline-block; padding: 1px 8px; border-radius: 4px; background: var(--accent); color: var(--bg); font-size: 0.8rem; font-weight: 600; white-space: nowrap; }
+.badge.above { background: var(--warn-fg); }
+.count { font-variant-numeric: tabular-nums; }
+.note { padding: 12px 16px; border-radius: 6px; background: var(--warn-bg); color: var(--warn-fg); }
+.file { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); }
+article { margin: 0 0 20px; }
+article[hidden], .file[hidden] { display: none; }
+.title { margin: 0 0 8px; }
+.lines { color: var(--muted); font-size: 0.9rem; }
+.why { margin: 0 0 8px; max-width: 72ch; }
+.why code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 0 3px; border-radius: 3px; background: var(--panel); }
+.why a { color: var(--accent); }
+.why a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.flag { color: var(--warn-fg); font-size: 0.85rem; }
+pre.diff { margin: 0; padding: 12px 0; overflow-x: auto; background: var(--panel); border: 1px solid var(--border); border-radius: 6px; font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+pre.diff span { display: block; padding: 0 12px; white-space: pre; }
+.add { background: var(--add-bg); color: var(--add-fg); }
+.del { background: var(--del-bg); color: var(--del-fg); }
+.hunk { color: var(--muted); }
+.empty { font-size: 1.1rem; margin-top: 24px; }
+.unanalyzed { margin-top: 40px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>GT Notes Dashboard</h1>
+<p class="meta">Scanned 2026-12-14. WordPress recommends PHP 8.3.</p>
+</header>
+<section class="summary">
+<h2>12 suggestions</h2>
+<p class="hint">Uncheck a version to hide its suggestions.</p>
+<div class="filters">
+<label class="filter" data-summary="7.4"><input type="checkbox" checked data-version="7.4"><span class="badge">PHP 7.4</span> <span class="count">3</span></label>
+<label class="filter" data-summary="8.1"><input type="checkbox" checked data-version="8.1"><span class="badge">PHP 8.1</span> <span class="count">5</span></label>
+<label class="filter" data-summary="8.3"><input type="checkbox" checked data-version="8.3"><span class="badge">PHP 8.3</span> <span class="count">3</span></label>
+<label class="filter above" data-summary="8.4"><input type="checkbox" checked data-version="8.4"><span class="badge above">PHP 8.4</span> <span class="count">1</span></label>
+</div>
+<p class="note">1 suggestion is marked (above recommended). It needs a newer PHP than 8.3, the version WordPress recommends, so only use it if your plugin requires that version.</p>
+</section>
+<section class="file">
+<h3><code>includes/class-admin-screen.php</code></h3>
+<article data-version="8.3">
+<p class="title"><span class="badge">PHP 8.3</span> <strong>Add types to class constants</strong> <span class="lines">Line 19</span></p>
+<p class="why">Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can&#039;t change shape. <a href="https://www.php.net/manual/en/language.oop5.constants.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -16,8 +16,8 @@</span><span class="ctx"> </span><span class="ctx"> final class Admin_Screen {</span><span class="ctx"> </span><span class="del">-	public const MENU_SLUG = &#039;gt-notes-dashboard&#039;;</span><span class="del">-	public const CAPABILITY = &#039;edit_posts&#039;;</span><span class="add">+	public const string MENU_SLUG = &#039;gt-notes-dashboard&#039;;</span><span class="add">+	public const string CAPABILITY = &#039;edit_posts&#039;;</span><span class="ctx"> </span><span class="ctx"> 	public static function register(): void {</span><span class="ctx"> 		$hook = add_menu_page(</span></pre>
+</article>
+<article data-version="8.1">
+<p class="title"><span class="badge">PHP 8.1</span> <strong>Use first-class callable syntax</strong> <span class="lines">Line 28</span></p>
+<p class="why"><code>$this-&gt;method(...)</code> passes the method itself instead of an array with its name in a string. Your editor can follow it, and a typo becomes an error right away. This is never suggested for <code>add_action()</code> or <code>add_filter()</code>, because a callback written this way can&#039;t be removed later. <a href="https://www.php.net/manual/en/functions.first_class_callable_syntax.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -25,12 +25,12 @@</span><span class="ctx"> 			__( &#039;Notes&#039;, &#039;gt-notes-dashboard&#039; ),</span><span class="ctx"> 			self::CAPABILITY,</span><span class="ctx"> 			self::MENU_SLUG,</span><span class="del">-			[ self::class, &#039;render&#039; ],</span><span class="add">+			self::render(...),</span><span class="ctx"> 			self::menu_icon(),</span><span class="ctx"> 			26 // Below Comments.</span><span class="ctx"> 		);</span><span class="ctx"> </span><span class="del">-		add_action( &#039;admin_print_scripts-&#039; . $hook, [ self::class, &#039;enqueue_assets&#039; ] );</span><span class="add">+		add_action( &#039;admin_print_scripts-&#039; . $hook, self::enqueue_assets(...) );</span><span class="ctx"> 	}</span><span class="ctx"> </span><span class="ctx"> 	public static function render(): void {</span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/class-block-grouper.php</code></h3>
+<article data-version="7.4">
+<p class="title"><span class="badge">PHP 7.4</span> <strong>Use the ??= operator</strong> <span class="lines">Lines 445, 451, 459</span></p>
+<p class="why"><code>$value ??= $default;</code> sets the value only when it is missing or null. One line replaces the <code>if ( ! isset() )</code> block. <a href="https://www.php.net/manual/en/language.operators.assignment.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -442,13 +442,11 @@</span><span class="ctx"> 			$user_id = (int) $r-&gt;user_id;</span><span class="ctx"> 			$user    = self::author_info( $user_id );</span><span class="ctx"> </span><span class="del">-			if ( ! isset( $out[ $key ] ) ) {</span><span class="del">-				$out[ $key ] = [</span><span class="add">+			$out[ $key ] ??= [</span><span class="ctx"> 					&#039;count&#039; =&gt; 0,</span><span class="ctx"> 					&#039;mine&#039;  =&gt; false,</span><span class="ctx"> 					&#039;users&#039; =&gt; [],</span><span class="ctx"> 				];</span><span class="del">-			}</span><span class="ctx"> 			++$out[ $key ][&#039;count&#039;];</span><span class="ctx"> 			++$counts[&#039;reactions&#039;];</span><span class="ctx"> 			if ( $user_id &gt; 0 &amp;&amp; $user_id === $viewer_id ) {</span><span class="hunk">@@ -456,9 +454,7 @@</span><span class="ctx"> 			}</span><span class="ctx"> 			if ( $user_id &gt; 0 ) {</span><span class="ctx"> 				$out[ $key ][&#039;users&#039;][ $user_id ] = $user;</span><span class="del">-				if ( ! isset( $participants[ $user_id ] ) ) {</span><span class="del">-					$participants[ $user_id ] = $user;</span><span class="del">-				}</span><span class="add">+				$participants[ $user_id ] ??= $user;</span><span class="ctx"> 			}</span><span class="ctx"> 			if ( null === $last_activity_gmt || $r-&gt;comment_date_gmt &gt; $last_activity_gmt ) {</span><span class="ctx"> 				$last_activity_gmt = $r-&gt;comment_date_gmt;</span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/class-dashboard-widget.php</code></h3>
+<article data-version="8.3">
+<p class="title"><span class="badge">PHP 8.3</span> <strong>Add types to class constants</strong> <span class="lines">Line 18</span></p>
+<p class="why">Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can&#039;t change shape. <a href="https://www.php.net/manual/en/language.oop5.constants.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -15,7 +15,7 @@</span><span class="ctx"> </span><span class="ctx"> final class Dashboard_Widget {</span><span class="ctx"> </span><span class="del">-	public const WIDGET_ID = &#039;gt_notes_dashboard_recent&#039;;</span><span class="add">+	public const string WIDGET_ID = &#039;gt_notes_dashboard_recent&#039;;</span><span class="ctx"> </span><span class="ctx"> 	public static function register(): void {</span><span class="ctx"> 		if ( ! current_user_can( &#039;edit_posts&#039; ) ) {</span></pre>
+</article>
+<article data-version="8.1">
+<p class="title"><span class="badge">PHP 8.1</span> <strong>Use first-class callable syntax</strong> <span class="lines">Line 28</span></p>
+<p class="why"><code>$this-&gt;method(...)</code> passes the method itself instead of an array with its name in a string. Your editor can follow it, and a typo becomes an error right away. This is never suggested for <code>add_action()</code> or <code>add_filter()</code>, because a callback written this way can&#039;t be removed later. <a href="https://www.php.net/manual/en/functions.first_class_callable_syntax.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -25,7 +25,7 @@</span><span class="ctx"> 		wp_add_dashboard_widget(</span><span class="ctx"> 			self::WIDGET_ID,</span><span class="ctx"> 			__( &#039;Notes on your posts&#039;, &#039;gt-notes-dashboard&#039; ),</span><span class="del">-			[ self::class, &#039;render&#039; ]</span><span class="add">+			self::render(...)</span><span class="ctx"> 		);</span><span class="ctx"> 	}</span><span class="ctx"> </span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/class-notes-query.php</code></h3>
+<article data-version="8.1">
+<p class="title"><span class="badge">PHP 8.1</span> <strong>Use first-class callable syntax</strong> <span class="lines">Line 44</span></p>
+<p class="why"><code>strtoupper(...)</code> passes the function itself instead of its name as a string. Your editor can follow it, and a typo becomes an error right away instead of when the callback runs. This is never suggested for <code>add_action()</code> or <code>add_filter()</code>, because a callback written this way can&#039;t be removed later. <a href="https://www.php.net/manual/en/functions.first_class_callable_syntax.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -41,7 +41,7 @@</span><span class="ctx"> 		return $query-&gt;query(</span><span class="ctx"> 			[</span><span class="ctx"> 				&#039;type__in&#039; =&gt; [ &#039;note&#039;, &#039;reaction&#039; ],</span><span class="del">-				&#039;post__in&#039; =&gt; array_values( array_map( &#039;intval&#039;, $post_ids ) ),</span><span class="add">+				&#039;post__in&#039; =&gt; array_values( array_map( intval(...), $post_ids ) ),</span><span class="ctx"> 				&#039;status&#039;   =&gt; &#039;any&#039;,</span><span class="ctx"> 				&#039;orderby&#039;  =&gt; &#039;comment_date_gmt&#039;,</span><span class="ctx"> 				&#039;order&#039;    =&gt; &#039;ASC&#039;,</span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/class-plugin.php</code></h3>
+<article data-version="8.4">
+<p class="title"><span class="badge above">PHP 8.4</span> <strong>Use array_any()</strong> <span class="lines">Line 53</span> <span class="flag">above recommended</span></p>
+<p class="why"><code>array_any()</code> returns true as soon as one item passes your check. It replaces a loop with a flag and a <code>break</code>, so you can tell what it&#039;s checking from the name alone. <a href="https://www.php.net/manual/en/function.array-any.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -50,11 +50,6 @@</span><span class="ctx"> 		if ( ! isset( $supports[&#039;editor&#039;] ) || ! is_array( $supports[&#039;editor&#039;] ) ) {</span><span class="ctx"> 			return false;</span><span class="ctx"> 		}</span><span class="del">-		foreach ( $supports[&#039;editor&#039;] as $item ) {</span><span class="del">-			if ( is_array( $item ) &amp;&amp; ! empty( $item[&#039;notes&#039;] ) ) {</span><span class="del">-				return true;</span><span class="del">-			}</span><span class="del">-		}</span><span class="del">-		return false;</span><span class="add">+        return array_any($supports[&#039;editor&#039;], fn($item) =&gt; is_array( $item ) &amp;&amp; ! empty( $item[&#039;notes&#039;] ));</span><span class="ctx"> 	}</span><span class="ctx"> }</span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/class-rest-posts-controller.php</code></h3>
+<article data-version="8.3">
+<p class="title"><span class="badge">PHP 8.3</span> <strong>Add types to class constants</strong> <span class="lines">Line 29</span></p>
+<p class="why">Since PHP 8.3, class constants can declare a type. A child class or interface that overrides the constant then has to keep that type, so the value can&#039;t change shape. <a href="https://www.php.net/manual/en/language.oop5.constants.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -26,8 +26,8 @@</span><span class="ctx"> </span><span class="ctx"> final class Rest_Posts_Controller {</span><span class="ctx"> </span><span class="del">-	public const NAMESPACE = &#039;notes-dashboard/v1&#039;;</span><span class="del">-	public const ROUTE     = &#039;/posts&#039;;</span><span class="add">+	public const string NAMESPACE = &#039;notes-dashboard/v1&#039;;</span><span class="add">+	public const string ROUTE     = &#039;/posts&#039;;</span><span class="ctx"> </span><span class="ctx"> 	public static function register(): void {</span><span class="ctx"> 		register_rest_route(</span></pre>
+</article>
+<article data-version="8.1">
+<p class="title"><span class="badge">PHP 8.1</span> <strong>Use first-class callable syntax</strong> <span class="lines">Line 39</span></p>
+<p class="why"><code>$this-&gt;method(...)</code> passes the method itself instead of an array with its name in a string. Your editor can follow it, and a typo becomes an error right away. This is never suggested for <code>add_action()</code> or <code>add_filter()</code>, because a callback written this way can&#039;t be removed later. <a href="https://www.php.net/manual/en/functions.first_class_callable_syntax.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -36,7 +36,7 @@</span><span class="ctx"> 			[</span><span class="ctx"> 				&#039;methods&#039;             =&gt; WP_REST_Server::READABLE,</span><span class="ctx"> 				&#039;callback&#039;            =&gt; [ self::class, &#039;get_posts&#039; ],</span><span class="del">-				&#039;permission_callback&#039; =&gt; [ self::class, &#039;permission_check&#039; ],</span><span class="add">+				&#039;permission_callback&#039; =&gt; self::permission_check(...),</span><span class="ctx"> 				&#039;args&#039;                =&gt; [</span><span class="ctx"> 					&#039;note_status&#039; =&gt; [</span><span class="ctx"> 						&#039;type&#039;    =&gt; &#039;string&#039;,</span></pre>
+</article>
+</section>
+<section class="file">
+<h3><code>includes/reactions.php</code></h3>
+<article data-version="8.1">
+<p class="title"><span class="badge">PHP 8.1</span> <strong>Use first-class callable syntax</strong> <span class="lines">Line 56</span></p>
+<p class="why"><code>strtoupper(...)</code> passes the function itself instead of its name as a string. Your editor can follow it, and a typo becomes an error right away instead of when the callback runs. This is never suggested for <code>add_action()</code> or <code>add_filter()</code>, because a callback written this way can&#039;t be removed later. <a href="https://www.php.net/manual/en/functions.first_class_callable_syntax.php">PHP manual</a></p>
+<pre class="diff"><span class="hunk">@@ -53,5 +53,5 @@</span><span class="ctx">  * @return string[]</span><span class="ctx">  */</span><span class="ctx"> function gt_notes_dashboard_reaction_keys(): array {</span><span class="del">-	return array_map( &#039;strval&#039;, array_keys( gt_notes_dashboard_reactions() ) );</span><span class="add">+	return array_map( strval(...), array_keys( gt_notes_dashboard_reactions() ) );</span><span class="ctx"> }</span></pre>
+</article>
+</section>
+</main>
+<script>
+document.querySelectorAll("input[data-version]").forEach(function (box) {
+  box.addEventListener("change", function () {
+    var hidden = {};
+    document.querySelectorAll("input[data-version]").forEach(function (b) { if (!b.checked) { hidden[b.dataset.version] = true; } });
+    document.querySelectorAll("article[data-version]").forEach(function (a) { a.hidden = !!hidden[a.dataset.version]; });
+    document.querySelectorAll("section.file").forEach(function (s) { s.hidden = !s.querySelector("article:not([hidden])"); });
+  });
+});
+</script>
+</body>
+</html>
