@@ -25,7 +25,7 @@ final class Admin_Screen {
 			__( 'Notes', 'gt-notes-dashboard' ),
 			self::CAPABILITY,
 			self::MENU_SLUG,
-			[ self::class, 'render' ],
+			self::render( ... ),
 			self::menu_icon(),
 			26 // Below Comments.
 		);

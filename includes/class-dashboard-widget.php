@@ -25,7 +25,7 @@ final class Dashboard_Widget {
 		wp_add_dashboard_widget(
 			self::WIDGET_ID,
 			__( 'Notes on your posts', 'gt-notes-dashboard' ),
-			[ self::class, 'render' ]
+			self::render( ... )
 		);
 	}
 

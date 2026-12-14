@@ -386,8 +386,8 @@ final class Block_Grouper {
 	): array {
 		$author_id = (int) $note->user_id;
 		$author    = self::author_info( $author_id );
-		if ( $author_id > 0 && ! isset( $participants[ $author_id ] ) ) {
-			$participants[ $author_id ] = $author;
+		if ( $author_id > 0 ) {
+			$participants[ $author_id ] ??= $author;
 		}
 		if ( null === $last_activity_gmt || $note->comment_date_gmt > $last_activity_gmt ) {
 			$last_activity_gmt = $note->comment_date_gmt;
@@ -442,13 +442,11 @@ final class Block_Grouper {
 			$user_id = (int) $r->user_id;
 			$user    = self::author_info( $user_id );
 
-			if ( ! isset( $out[ $key ] ) ) {
-				$out[ $key ] = [
-					'count' => 0,
-					'mine'  => false,
-					'users' => [],
-				];
-			}
+			$out[ $key ] ??= [
+				'count' => 0,
+				'mine'  => false,
+				'users' => [],
+			];
 			++$out[ $key ]['count'];
 			++$counts['reactions'];
 			if ( $user_id > 0 && $user_id === $viewer_id ) {
@@ -456,9 +454,7 @@ final class Block_Grouper {
 			}
 			if ( $user_id > 0 ) {
 				$out[ $key ]['users'][ $user_id ] = $user;
-				if ( ! isset( $participants[ $user_id ] ) ) {
-					$participants[ $user_id ] = $user;
-				}
+				$participants[ $user_id ]         ??= $user;
 			}
 			if ( null === $last_activity_gmt || $r->comment_date_gmt > $last_activity_gmt ) {
 				$last_activity_gmt = $r->comment_date_gmt;

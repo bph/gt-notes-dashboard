@@ -41,7 +41,7 @@ final class Notes_Query {
 		return $query->query(
 			[
 				'type__in' => [ 'note', 'reaction' ],
-				'post__in' => array_values( array_map( 'intval', $post_ids ) ),
+				'post__in' => array_values( array_map( intval( ... ), $post_ids ) ),
 				'status'   => 'any',
 				'orderby'  => 'comment_date_gmt',
 				'order'    => 'ASC',

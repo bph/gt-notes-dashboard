@@ -53,5 +53,5 @@ function gt_notes_dashboard_reactions(): array {
  * @return string[]
  */
 function gt_notes_dashboard_reaction_keys(): array {
-	return array_map( 'strval', array_keys( gt_notes_dashboard_reactions() ) );
+	return array_map( strval( ... ), array_keys( gt_notes_dashboard_reactions() ) );
 }

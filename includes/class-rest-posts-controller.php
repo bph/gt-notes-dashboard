@@ -35,8 +35,8 @@ final class Rest_Posts_Controller {
 			self::ROUTE,
 			[
 				'methods'             => WP_REST_Server::READABLE,
-				'callback'            => [ self::class, 'get_posts' ],
-				'permission_callback' => [ self::class, 'permission_check' ],
+				'callback'            => self::get_posts( ... ),
+				'permission_callback' => self::permission_check( ... ),
 				'args'                => [
 					'note_status' => [
 						'type'    => 'string',
