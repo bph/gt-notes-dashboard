@@ -11,3 +11,4 @@ svn-local/
 !deploy-tag.sh
 # Blueprint test page if generated
 _blueprint/.cache/
+docs/wp-php-modernizer-report.html
