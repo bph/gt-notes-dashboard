@@ -146,13 +146,7 @@ final class Dashboard_Widget {
 			$author_id  = (int) $note->user_id;
 			$author     = $author_id > 0 ? get_userdata( $author_id ) : null;
 			$name       = $author ? (string) $author->display_name : ( $note->comment_author ?: __( '(unknown)', 'gt-notes-dashboard' ) );
-			$post_link  = add_query_arg(
-				[
-					'page' => Admin_Screen::MENU_SLUG,
-					'post' => $t['post_id'],
-				],
-				admin_url( 'admin.php' )
-			);
+			$post_link  = (string) get_edit_post_link( $t['post_id'], 'raw' );
 			$time       = human_time_diff(
 				(int) strtotime( (string) $note->comment_date_gmt ),
 				(int) current_time( 'timestamp', true )
