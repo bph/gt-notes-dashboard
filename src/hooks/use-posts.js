@@ -2,11 +2,12 @@
  * Posts fetch hook.
  *
  * Owns the request lifecycle (loading, error, data) and re-fetches when any
- * filter changes. Kept deliberately simple — one page at a time, no infinite
- * scroll, no optimistic writes (phase 5 will add that).
+ * filter changes. Exposes `refetch` to reconcile after a write and `mutate` so
+ * callers can apply an optimistic patch to the in-memory data before the
+ * network round-trip completes.
  */
 
-import { useEffect, useRef, useState } from '@wordpress/element';
+import { useCallback, useEffect, useRef, useState } from '@wordpress/element';
 import { fetchPosts } from '../api';
 
 export function usePosts( filters ) {
@@ -16,12 +17,16 @@ export function usePosts( filters ) {
 		data: null,
 	} );
 	const reqRef = useRef( 0 );
+	const filtersRef = useRef( filters );
+	filtersRef.current = filters;
 
-	useEffect( () => {
+	const load = useCallback( ( { silent = false } = {} ) => {
 		const myReq = ++reqRef.current;
-		setState( ( s ) => ( { ...s, loading: true, error: null } ) );
+		if ( ! silent ) {
+			setState( ( s ) => ( { ...s, loading: true, error: null } ) );
+		}
 
-		fetchPosts( filters )
+		return fetchPosts( filtersRef.current )
 			.then( ( data ) => {
 				if ( myReq !== reqRef.current ) {
 					return; // stale response, ignore
@@ -38,7 +43,21 @@ export function usePosts( filters ) {
 					data: null,
 				} );
 			} );
-	}, [ JSON.stringify( filters ) ] ); // eslint-disable-line react-hooks/exhaustive-deps
+	}, [] );
 
-	return state;
+	useEffect( () => {
+		load();
+	}, [ JSON.stringify( filters ), load ] ); // eslint-disable-line react-hooks/exhaustive-deps
+
+	// Apply an optimistic patch to the current data. `updater` receives the
+	// current `data` and must return the next `data` (immutably).
+	const mutate = useCallback( ( updater ) => {
+		setState( ( s ) => ( { ...s, data: updater( s.data ) } ) );
+	}, [] );
+
+	// Quietly re-fetch to reconcile with the server after a write — no loading
+	// flash so optimistic UI stays put until fresh data arrives.
+	const refetch = useCallback( () => load( { silent: true } ), [ load ] );
+
+	return { ...state, mutate, refetch };
 }

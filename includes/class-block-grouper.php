@@ -420,7 +420,7 @@ final class Block_Grouper {
 	 * @param array{open:int,resolved:int,reactions:int}           $counts
 	 * @param array<int, array{id:int,name:string,avatar:string}>  $participants
 	 * @param ?string                                              $last_activity_gmt
-	 * @return array<string, array{count:int, mine:bool, users:array<int, array{id:int,name:string,avatar:string}>}>
+	 * @return array<string, array{count:int, mine:bool, mine_id:int, users:array<int, array{id:int,name:string,avatar:string}>}>
 	 */
 	private static function summarise_reactions(
 		array $reactions,
@@ -443,14 +443,16 @@ final class Block_Grouper {
 			$user    = self::author_info( $user_id );
 
 			$out[ $key ] ??= [
-				'count' => 0,
-				'mine'  => false,
-				'users' => [],
+				'count'   => 0,
+				'mine'    => false,
+				'mine_id' => 0,
+				'users'   => [],
 			];
 			++$out[ $key ]['count'];
 			++$counts['reactions'];
 			if ( $user_id > 0 && $user_id === $viewer_id ) {
-				$out[ $key ]['mine'] = true;
+				$out[ $key ]['mine']    = true;
+				$out[ $key ]['mine_id'] = (int) $r->comment_ID;
 			}
 			if ( $user_id > 0 ) {
 				$out[ $key ]['users'][ $user_id ] = $user;

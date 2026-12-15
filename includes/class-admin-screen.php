@@ -83,9 +83,26 @@ final class Admin_Screen {
 				'postStatuses'  => self::public_post_statuses(),
 				'reactions'     => (object) gt_notes_dashboard_reactions(),
 				'currentUserId' => get_current_user_id(),
+				'currentUser'   => self::current_user_info(),
 				'adminUrl'      => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
 			]
 		);
+	}
+
+	/**
+	 * Current user's display info, matching the author shape returned by the
+	 * REST endpoint so optimistic replies render consistently.
+	 *
+	 * @return array{id:int, name:string, avatar:string}
+	 */
+	private static function current_user_info(): array {
+		$user_id = get_current_user_id();
+		$user    = wp_get_current_user();
+		return [
+			'id'     => $user_id,
+			'name'   => $user ? (string) $user->display_name : '',
+			'avatar' => (string) get_avatar_url( $user_id, [ 'size' => 48 ] ),
+		];
 	}
 
 	/**

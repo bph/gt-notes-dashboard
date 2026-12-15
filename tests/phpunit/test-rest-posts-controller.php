@@ -187,7 +187,7 @@ class Test_Rest_Posts_Controller extends WP_UnitTestCase {
 		$note_id = $this->insert_note( $post_id, $editor, 'React to me' );
 
 		// Viewer reacts with ❤️; another editor reacts with ❤️ and 🚀.
-		$this->insert_reaction( $post_id, $note_id, $editor, '2764' );
+		$my_reaction_id = $this->insert_reaction( $post_id, $note_id, $editor, '2764' );
 		$this->insert_reaction( $post_id, $note_id, $other, '2764' );
 		$this->insert_reaction( $post_id, $note_id, $other, '1f680' );
 		// A junk reaction content that isn't in the allowed set — must be dropped.
@@ -208,8 +208,11 @@ class Test_Rest_Posts_Controller extends WP_UnitTestCase {
 		$this->assertArrayHasKey( '2764', $reactions );
 		$this->assertSame( 2, $reactions['2764']['count'] );
 		$this->assertTrue( $reactions['2764']['mine'] );
+		// mine_id must point at the viewer's own reaction so the client can unreact.
+		$this->assertSame( $my_reaction_id, (int) $reactions['2764']['mine_id'] );
 		$this->assertSame( 1, $reactions['1f680']['count'] );
 		$this->assertFalse( $reactions['1f680']['mine'] );
+		$this->assertSame( 0, $reactions['1f680']['mine_id'] );
 		$this->assertArrayNotHasKey( 'ffff', $reactions, 'Reactions outside the allowed set must be ignored.' );
 		$this->assertSame( 3, $data['posts'][0]['counts']['reactions'] );
 	}

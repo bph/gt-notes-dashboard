@@ -73,7 +73,8 @@ export function useUrlState() {
 				merged.set( k, v );
 			}
 			const search = merged.toString();
-			const newUrl = window.location.pathname + ( search ? `?${ search }` : '' );
+			const newUrl =
+				window.location.pathname + ( search ? `?${ search }` : '' );
 			window.history.pushState( {}, '', newUrl );
 			return next;
 		} );

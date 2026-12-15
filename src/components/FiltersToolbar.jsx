@@ -21,7 +21,10 @@ import { CONFIG } from '../api';
 
 const ORDER_OPTIONS = [
 	{ label: __( 'Latest activity', 'gt-notes-dashboard' ), value: 'activity' },
-	{ label: __( 'Scheduled soonest', 'gt-notes-dashboard' ), value: 'scheduled' },
+	{
+		label: __( 'Scheduled soonest', 'gt-notes-dashboard' ),
+		value: 'scheduled',
+	},
 ];
 
 export function FiltersToolbar( { value, onChange } ) {
@@ -62,9 +65,18 @@ export function FiltersToolbar( { value, onChange } ) {
 				value={ value.note_status ?? 'open' }
 				onChange={ ( v ) => onChange( { note_status: v } ) }
 			>
-				<ToggleGroupControlOption value="open" label={ __( 'Open', 'gt-notes-dashboard' ) } />
-				<ToggleGroupControlOption value="resolved" label={ __( 'Resolved', 'gt-notes-dashboard' ) } />
-				<ToggleGroupControlOption value="all" label={ __( 'All', 'gt-notes-dashboard' ) } />
+				<ToggleGroupControlOption
+					value="open"
+					label={ __( 'Open', 'gt-notes-dashboard' ) }
+				/>
+				<ToggleGroupControlOption
+					value="resolved"
+					label={ __( 'Resolved', 'gt-notes-dashboard' ) }
+				/>
+				<ToggleGroupControlOption
+					value="all"
+					label={ __( 'All', 'gt-notes-dashboard' ) }
+				/>
 			</ToggleGroupControl>
 
 			<SelectControl

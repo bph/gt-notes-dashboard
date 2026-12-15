@@ -107,9 +107,12 @@ Toggling a reaction, replying and resolving from the dashboard. Core's
   per note, attachment-to-same-post, blocks on trashed/spam/resolved notes.
 - **Unreact** — `DELETE /wp/v2/comments/{id}` on the user's own reaction.
 - **Reply** — `POST /wp/v2/comments` with `type=note`, `parent=<root id>`.
-- **Resolve / reopen** — `POST /wp/v2/comments/{id}` with
-  `meta._wp_note_status = resolved | reopen` on the **root note**. Core flips
-  `comment_approved` as the side effect.
+- **Resolve / reopen** — `POST /wp/v2/comments/{id}` with `status = approved`
+  (resolve) or `status = hold` (reopen) on the **root note**. Core's comments
+  controller maps the `status` param onto `comment_approved` via
+  `wp_set_comment_status()` (see `handle_status_param()`). The
+  `_wp_note_status` meta is only a transition signal/audit field — core does
+  **not** flip `comment_approved` from it, so don't rely on writing the meta.
 
 Use the core endpoints. No custom write routes.
 
@@ -180,8 +183,8 @@ scraping the UI.
    |---|---|---|
    | `notes-dashboard/list-posts-with-notes` | read | `GET /posts` (phase 2) |
    | `notes-dashboard/get-post-notes` | read | single-post slice of same |
-   | `notes-dashboard/resolve-note` | write | `POST /wp/v2/comments/{id}` with `_wp_note_status=resolved` |
-   | `notes-dashboard/reopen-note` | write | same, `=reopen` |
+   | `notes-dashboard/resolve-note` | write | `POST /wp/v2/comments/{id}` with `status=approved` |
+   | `notes-dashboard/reopen-note` | write | same, `status=hold` |
    | `notes-dashboard/reply-to-note` | write | `POST /wp/v2/comments` (type `note`, parent) |
    | `notes-dashboard/toggle-reaction` | write | `POST`/`DELETE /wp/v2/comments` (type `reaction`) |
 
