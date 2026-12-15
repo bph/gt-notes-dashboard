@@ -191,7 +191,9 @@ final class Dashboard_Widget {
 
 			printf(
 				'<div class="gt-notes-widget__footer-row">%s</div>',
-				implode( ' <span class="gt-notes-widget__sep">·</span> ', $footer_parts )
+				wp_kses_post(
+					implode( ' <span class="gt-notes-widget__sep">·</span> ', $footer_parts )
+				)
 			);
 
 			echo '</li>';

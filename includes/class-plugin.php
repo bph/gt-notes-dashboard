@@ -14,12 +14,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 final class Plugin {
 
 	public static function boot(): void {
-		load_plugin_textdomain(
-			'gt-notes-dashboard',
-			false,
-			dirname( plugin_basename( GT_NOTES_DASHBOARD_PLUGIN_FILE ) ) . '/languages'
-		);
-
 		add_action( 'rest_api_init', [ Rest_Posts_Controller::class, 'register' ] );
 		add_action( 'admin_menu', [ Admin_Screen::class, 'register' ] );
 		add_action( 'wp_dashboard_setup', [ Dashboard_Widget::class, 'register' ] );

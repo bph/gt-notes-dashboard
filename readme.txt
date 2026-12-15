@@ -18,13 +18,12 @@ GT Notes Dashboard surfaces the editorial notes feature introduced in WordPress 
 
 * A top-level **Notes** admin screen. Posts with open notes appear as cards, sorted by scheduled date. A right-hand panel shows the selected post's threads grouped by block, with the quoted block excerpt, replies, and reaction counts.
 * Tabs for each post type that supports notes (Posts, Pages, and any CPT that opts in via `add_post_type_support`).
+* **Act without leaving the dashboard:** toggle any of the seven emoji reactions, post a threaded reply, and resolve or reopen a note — each with an instant, optimistic update and an Undo for resolve.
 * A **dashboard widget** with the most recent open threads and a deep link into the Notes screen.
 * Public comments are never included.
 * Permissions follow core: administrators and editors see all notes; authors and contributors see notes on posts they can edit; subscribers see none.
 
-**What it does not do (yet)**
-
-v0.1 is read-only. Reacting, replying, and marking resolved happen in the editor. Write actions from the dashboard are planned for v0.2.
+Writes use WordPress core's own comment endpoints, so capability checks, one-reaction-per-note, and resolved-thread guards behave exactly as they do in the editor.
 
 == Installation ==
 
@@ -53,4 +52,5 @@ Source, issue tracker, and development log: https://github.com/bph/gt-notes-dash
 == Changelog ==
 
 = 0.1.0 =
-* Initial scaffold. Read-only Notes screen and dashboard widget.
+* Initial release: post-first Notes screen, per-post-type tabs, block-grouped threads, and a dashboard widget.
+* Reactions, threaded replies, and resolve/reopen directly from the dashboard, via core comment endpoints.
