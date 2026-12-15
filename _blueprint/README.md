@@ -8,3 +8,7 @@ listing) lives at `.wordpress-org/blueprints/blueprint.json` and installs from
 the wporg slug instead.
 
 Phase 1 adds seed data (example posts with notes + reactions) via `runPHP`.
+
+[User Switching](https://wordpress.org/plugins/user-switching/) is installed so
+manual testing can easily switch between users (administrator, editor, author,
+contributor, subscriber) to verify the per-post capability gating on notes.
