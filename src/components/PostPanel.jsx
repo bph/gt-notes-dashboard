@@ -3,8 +3,24 @@ import { useState } from '@wordpress/element';
 import { humanTimeDiff } from '@wordpress/date';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
-import { check, plus } from '@wordpress/icons';
+import { check } from '@wordpress/icons';
+import { SVG, Path } from '@wordpress/primitives';
 import { getReactions } from '../reactions';
+
+// Grayed-out smiley trigger for the reaction picker, à la Slack's "add emoji".
+const faceIcon = (
+	<SVG viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+		<Path d="M12 3.75a8.25 8.25 0 100 16.5 8.25 8.25 0 000-16.5zM2.25 12a9.75 9.75 0 1119.5 0 9.75 9.75 0 01-19.5 0z" />
+		<Path d="M9.5 10a1 1 0 11-2 0 1 1 0 012 0zM16.5 10a1 1 0 11-2 0 1 1 0 012 0z" />
+		<Path
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="1.5"
+			strokeLinecap="round"
+			d="M8 14.5c.5.9 1.8 2 4 2s3.5-1.1 4-2"
+		/>
+	</SVG>
+);
 
 function Avatar( { user, size = 28 } ) {
 	if ( ! user ) {
@@ -45,7 +61,7 @@ function ReactionPicker( { reactions, onPick } ) {
 			renderToggle={ ( { isOpen, onToggle } ) => (
 				<Button
 					size="small"
-					icon={ plus }
+					icon={ faceIcon }
 					label={ __( 'Add reaction', 'gt-notes-dashboard' ) }
 					showTooltip
 					aria-expanded={ isOpen }
