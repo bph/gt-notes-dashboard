@@ -35,7 +35,11 @@ Writes use WordPress core's own comment endpoints, so capability checks, one-rea
 
 = Does this plugin store notes separately from core? =
 
-No. Notes are standard WordPress comments with `comment_type = 'note'` (added in 6.9); reactions use `comment_type = 'reaction'` (added in 7.2). The plugin only reads and displays them.
+No. Notes are standard WordPress comments with `comment_type = 'note'` (added in 6.9); reactions use `comment_type = 'reaction'` (added in 7.2). The plugin keeps no tables of its own: it reads these comments to build the dashboard, and when you reply, react, or resolve/reopen from the dashboard it writes to the same comments through WordPress core's own comment endpoints.
+
+= The Notes screen is empty. How do I create a note? =
+
+Notes are created in the block editor, not in this plugin. Open a post or page, select a block, and add an editorial note from the block toolbar (the core feature added in WordPress 6.9). Once a post has notes, it appears on the Notes dashboard. This plugin surfaces and lets you act on those notes; it does not add the note-authoring UI itself.
 
 = Who can see what? =
 
