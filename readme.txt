@@ -51,7 +51,7 @@ No. Only comments of type `note` and `reaction`. Public comments never appear.
 
 == Source code ==
 
-Source, issue tracker, and development log: https://github.com/bph/gt-notes-dashboard
+Source, issue tracker, and development log: [github.com/bph/gt-notes-dashboard](https://github.com/bph/gt-notes-dashboard)
 
 == Screenshots ==
 
