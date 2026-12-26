@@ -53,6 +53,12 @@ No. Only comments of type `note` and `reaction`. Public comments never appear.
 
 Source, issue tracker, and development log: https://github.com/bph/gt-notes-dashboard
 
+== Screenshots ==
+
+1. The Notes screen: posts with open notes on the left, the selected post's threads grouped by block on the right — with emoji reactions, threaded replies, and a one-click Resolve.
+2. The "Notes on your posts" dashboard widget: the most recent open threads with reaction counts and a deep link into the Notes screen.
+3. Filter by status: review resolved threads and reopen them without leaving the dashboard.
+
 == Changelog ==
 
 = 0.1.0 =
