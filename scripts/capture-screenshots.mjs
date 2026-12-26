@@ -28,24 +28,21 @@ async function shot(name, url, waitSel) {
   console.log('saved', name);
 }
 
-// 1: Main Notes dashboard (triage list + thread panel)
-await shot('screenshot-1.png', '/wp-admin/admin.php?page=gt-notes-dashboard', '#gt-notes-dashboard-root');
-
-// 3: Resolved filter view — click the "Resolved" filter button, then capture full screen
+// 1: Main Notes dashboard, "All" filter view (triage list + thread panel)
 await page.goto(`${BASE}/wp-admin/admin.php?page=gt-notes-dashboard`, { waitUntil: 'networkidle' });
 await page.waitForSelector('#gt-notes-dashboard-root', { timeout: 15000 });
 await page.waitForTimeout(2000);
 try {
-  await page.getByRole('radio', { name: 'Resolved' }).click({ timeout: 8000 });
+  await page.getByRole('radio', { name: 'All' }).click({ timeout: 8000 });
   await page.waitForTimeout(2500);
 } catch (e) {
   try {
-    await page.getByText('Resolved', { exact: true }).click({ timeout: 8000 });
+    await page.getByText('All', { exact: true }).click({ timeout: 8000 });
     await page.waitForTimeout(2500);
-  } catch (e2) { console.log('resolved filter click failed', e2.message); }
+  } catch (e2) { console.log('All filter click failed', e2.message); }
 }
-await page.screenshot({ path: `${OUT}/screenshot-3.png`, fullPage: false });
-console.log('saved screenshot-3.png');
+await page.screenshot({ path: `${OUT}/screenshot-1.png`, fullPage: false });
+console.log('saved screenshot-1.png');
 
 // 2: Dashboard widget "Notes on your posts" — capture the widget element itself
 await page.goto(`${BASE}/wp-admin/index.php`, { waitUntil: 'networkidle' });
