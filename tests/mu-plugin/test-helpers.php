@@ -88,7 +88,7 @@ function gt_notes_dashboard_seed(): void {
 	update_post_meta( $spring_id, '_gt_notes_dashboard_seed', '1' );
 	gt_notes_dashboard_seed_set_modified( $spring_id, '-12 minutes' );
 
-	$spring_note_a = gt_notes_dashboard_seed_note( $spring_id, $users['maya'], 'Can we swap this hero image for one from the spring shoot? This one feels dated.', '-12 minutes' );
+	$spring_note_a = gt_notes_dashboard_seed_note( $spring_id, $users['maya'], gt_notes_dashboard_seed_mention( $users['jonas'] ) . ' can we swap this hero image for one from the spring shoot? This one feels dated.', '-12 minutes' );
 	gt_notes_dashboard_seed_note( $spring_id, $users['jonas'], 'Good call. I\'ll pull it from the media library this afternoon.', '-8 minutes', $spring_note_a );
 	gt_notes_dashboard_seed_note( $spring_id, $users['maya'], 'Thanks! Please use the landscape crop.', '-5 minutes', $spring_note_a );
 	foreach ( [ [ 'maya', '2764', '-11 minutes' ], [ 'jonas', '2764', '-10 minutes' ], [ 'priya', '1f440', '-9 minutes' ], [ 'priya', '1f44d', '-7 minutes' ] ] as [$u,$key,$when] ) {
@@ -96,6 +96,7 @@ function gt_notes_dashboard_seed(): void {
 	}
 
 	$spring_note_b = gt_notes_dashboard_seed_note( $spring_id, $users['priya'], 'Could we shorten this to two sentences?', '-40 minutes' );
+	gt_notes_dashboard_seed_note( $spring_id, $users['jonas'], '<span class="wp-note-mention user-' . $admin_id . '">@admin</span> can you give this a final copy pass before we publish?', '-35 minutes', $spring_note_b );
 	gt_notes_dashboard_seed_reaction( $spring_id, $spring_note_b, $users['maya'], '2764', '-38 minutes' );
 	gt_notes_dashboard_seed_reaction( $spring_id, $spring_note_b, $users['priya'], '1f440', '-39 minutes' );
 
@@ -135,7 +136,7 @@ function gt_notes_dashboard_seed(): void {
 	gt_notes_dashboard_seed_set_modified( $pricing_id, '-1 hour' );
 
 	$pn_a = gt_notes_dashboard_seed_note( $pricing_id, $users['priya'], 'Numbers in row 3 need legal review.', '-1 hour' );
-	gt_notes_dashboard_seed_note( $pricing_id, $users['jonas'], 'Flagging legal now.', '-55 minutes', $pn_a );
+	gt_notes_dashboard_seed_note( $pricing_id, $users['jonas'], 'Flagging legal now. <span class="wp-note-mention user-' . $admin_id . '">@admin</span> please confirm the Q3 figure once legal signs off.', '-55 minutes', $pn_a );
 	foreach ( [ 'priya' => '2764', 'sam' => '1f440', 'jonas' => '1f44d' ] as $u => $k ) {
 		gt_notes_dashboard_seed_reaction( $pricing_id, $pn_a, $users[ $u ], $k, '-50 minutes' );
 	}
@@ -173,6 +174,7 @@ function gt_notes_dashboard_seed(): void {
 
 	$nn = gt_notes_dashboard_seed_note( $news_id, $users['sam'], 'Needs a stronger opening headline.', '-3 hours' );
 	gt_notes_dashboard_seed_reaction( $news_id, $nn, $users['sam'], '1f440', '-2 hours' );
+		gt_notes_dashboard_seed_note( $news_id, $users['sam'], gt_notes_dashboard_seed_mention( $users['maya'] ) . ' can you draft an alternative?', '-150 minutes', $nn );
 
 	wp_update_post(
 		[
@@ -197,7 +199,7 @@ function gt_notes_dashboard_seed(): void {
 	update_post_meta( $recap_id, '_gt_notes_dashboard_seed', '1' );
 	gt_notes_dashboard_seed_set_modified( $recap_id, '-1 day' );
 
-	$rn = gt_notes_dashboard_seed_note( $recap_id, $users['lena'], 'Attendee count was higher — update the number.', '-1 day' );
+	$rn = gt_notes_dashboard_seed_note( $recap_id, $users['lena'], 'Attendee count was higher — update the number. ' . gt_notes_dashboard_seed_mention( $users['jonas'] ) . ' ' . gt_notes_dashboard_seed_mention( $users['priya'] ) . ' please double-check.', '-1 day' );
 	foreach ( [ 'lena' => '1f389', 'maya' => '2764', 'jonas' => '1f389', 'priya' => '1f680', 'sam' => '2764', 'lena' => '1f680', 'maya' => '1f440' ] as $u => $k ) {
 		gt_notes_dashboard_seed_reaction( $recap_id, $rn, $users[ $u ], $k, '-20 hours' );
 	}
@@ -225,6 +227,19 @@ function gt_notes_dashboard_seed_set_modified( int $post_id, string $when ): voi
 		[ 'ID' => $post_id ]
 	);
 	clean_post_cache( $post_id );
+}
+
+/**
+ * Build a core mention chip for a user, matching WP's stored format:
+ * `<span class="wp-note-mention user-N">@Display Name</span>`.
+ */
+function gt_notes_dashboard_seed_mention( int $user_id ): string {
+	$name = get_userdata( $user_id )->display_name ?? '';
+	return sprintf(
+		'<span class="wp-note-mention user-%d">@%s</span>',
+		$user_id,
+		esc_html( $name )
+	);
 }
 
 function gt_notes_dashboard_seed_note( int $post_id, int $user_id, string $body, string $when = 'now', int $parent = 0, bool $resolved = false ): int {

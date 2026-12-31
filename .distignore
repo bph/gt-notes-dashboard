@@ -1,0 +1,38 @@
+# Files and directories that should NOT ship to the WordPress.org SVN trunk.
+# (Denylist only — .distignore does not support negation. `build/` is absent
+# here on purpose so the compiled assets ship even though they're gitignored.)
+
+# Directories
+/.git
+/.github
+/.wordpress-org
+/node_modules
+/vendor
+/src
+/tests
+/docs
+/_blueprint
+/svn-local
+
+# Repo / editor config
+.distignore
+.gitignore
+.gitattributes
+.editorconfig
+.wp-env.json
+.phpunit.result.cache
+.DS_Store
+
+# Dev build / tooling config
+composer.json
+composer.lock
+package.json
+package-lock.json
+phpunit.xml
+phpunit.xml.dist
+webpack.config.js
+README.md
+
+# Scripts and archives
+*.sh
+*.zip

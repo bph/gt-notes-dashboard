@@ -4,7 +4,7 @@ Tags: notes, editorial, collaboration, block-editor, dashboard
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.2
-Stable tag: 0.1.0
+Stable tag: 0.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,12 @@ Source, issue tracker, and development log: [github.com/bph/gt-notes-dashboard](
 2. The "Notes on your posts" dashboard widget: the most recent open threads with reaction counts and a deep link into the Notes screen.
 
 == Changelog ==
+
+= 0.2.0 =
+* Posts list rebuilt on the WordPress DataViews component for sorting, filtering, and search.
+* @-mention autocomplete in the note and reply composer, matching core's structured mention chips.
+* Threads within a block now sort open-before-resolved, then by where their highlight appears in the block, then newest-first.
+* Fully-resolved blocks sink below blocks with open threads.
 
 = 0.1.0 =
 * Initial release: post-first Notes screen, per-post-type tabs, block-grouped threads, and a dashboard widget.

@@ -2,7 +2,9 @@
  * Write actions for the notes dashboard: react / unreact, reply, resolve /
  * reopen. Each applies an optimistic patch, fires the core REST call, then
  * quietly refetches to reconcile. On failure it rolls the optimistic patch
- * back and surfaces a snackbar.
+ * back and surfaces a dismissible error Notice (never a snackbar — see the
+ * design-system Error Messages pattern). Snackbars are reserved for success
+ * confirmations like the resolve Undo.
  */
 
 import { useCallback } from '@wordpress/element';
@@ -21,7 +23,7 @@ import {
 	toggleReactionMap,
 } from '../data/notes';
 
-export function useNoteActions( { mutate, refetch, notify } ) {
+export function useNoteActions( { mutate, refetch, notify, onError } ) {
 	/**
 	 * Toggle the viewer's reaction for `key` on a note.
 	 *
@@ -56,13 +58,13 @@ export function useNoteActions( { mutate, refetch, notify } ) {
 			} catch ( err ) {
 				// Roll back to the server's truth.
 				await refetch();
-				notify(
+				onError(
 					err?.message ??
 						__( 'Could not update reaction.', 'gt-notes-dashboard' )
 				);
 			}
 		},
-		[ mutate, refetch, notify ]
+		[ mutate, refetch, onError ]
 	);
 
 	/**
@@ -98,14 +100,14 @@ export function useNoteActions( { mutate, refetch, notify } ) {
 				return true;
 			} catch ( err ) {
 				await refetch();
-				notify(
+				onError(
 					err?.message ??
 						__( 'Could not post reply.', 'gt-notes-dashboard' )
 				);
 				return false;
 			}
 		},
-		[ mutate, refetch, notify ]
+		[ mutate, refetch, onError ]
 	);
 
 	/**
@@ -141,13 +143,13 @@ export function useNoteActions( { mutate, refetch, notify } ) {
 					setThreadStatus( data, postId, rootId, prev )
 				);
 				await refetch();
-				notify(
+				onError(
 					err?.message ??
 						__( 'Could not update note.', 'gt-notes-dashboard' )
 				);
 			}
 		},
-		[ mutate, refetch, notify ]
+		[ mutate, refetch, notify, onError ]
 	);
 
 	return { toggleReaction, reply, setStatus };

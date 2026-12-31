@@ -6,6 +6,22 @@
  * read. Tokens come from the admin bar's CSS vars where available.
  */
 
+// `@wordpress/dataviews` is a bundled package — WordPress registers no
+// `wp-dataviews` style handle — so we ship its stylesheet ourselves through
+// the build pipeline. (A JS-side `import` is tree-shaken because the package
+// declares `sideEffects: false`; importing via SCSS keeps it.)
+@import '@wordpress/dataviews/build-style/style.css';
+
+// Card treatment copied from core DataViews screens (site editor
+// `.edit-site-layout__area`): a 12px radius white surface lifted off the gray
+// admin background by a soft layered shadow — no hard 1px border.
+$gt-card-radius: 12px;
+$gt-card-shadow:
+	0 1px 1px rgba(0, 0, 0, 0.03),
+	0 1px 2px rgba(0, 0, 0, 0.02),
+	0 3px 3px rgba(0, 0, 0, 0.02),
+	0 4px 4px rgba(0, 0, 0, 0.01);
+
 .gt-notes-app {
 	padding: 1rem 0;
 	display: flex;
@@ -23,31 +39,6 @@
 	color: #50575e;
 }
 
-.gt-notes-filters {
-	background: #fff;
-	padding: 0.5rem 0.75rem;
-	border: 1px solid #dcdcde;
-	border-radius: 4px;
-
-	// ToggleGroupControl with isBlock renders full-width by default; cap it
-	// so three short labels don't stretch across the row.
-	.components-toggle-group-control {
-		width: auto;
-		min-width: 240px;
-	}
-
-	// SelectControl without a label is noticeably taller than other 40px
-	// controls because BaseControl still reserves label space. Trim it.
-	.components-base-control__field {
-		margin-bottom: 0;
-	}
-}
-.gt-notes-filters__search {
-	min-width: 240px;
-	max-width: 360px;
-	flex: 1 1 240px;
-}
-
 .gt-notes-app__body {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
@@ -63,105 +54,24 @@
 	min-height: 200px;
 }
 
-/* --- List --- */
-.gt-notes-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 0.75rem;
-}
-.gt-notes-list__empty {
+// Put the DataViews list on the same white surface as the detail panel so the
+// two panes read as a matched pair. DataViews supplies its own inner padding,
+// so clip to the rounded corners instead of adding our own.
+.gt-notes-app__list {
 	background: #fff;
-	border: 1px dashed #dcdcde;
-	padding: 1.25rem;
-	color: #50575e;
-	border-radius: 4px;
-	text-align: center;
-}
-.gt-notes-list__empty--error {
-	color: #b32d2e;
-	border-color: #b32d2e;
+	border-radius: $gt-card-radius;
+	box-shadow: $gt-card-shadow;
+	overflow: hidden;
 }
 
-.gt-notes-card {
-	background: #fff;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
-	transition: border-color 0.15s;
-
-	&.is-selected {
-		border-color: #2271b1;
-		box-shadow: 0 0 0 1px #2271b1;
-	}
-}
-.gt-notes-card__click {
-	display: block !important;
-	width: 100%;
-	text-align: left !important;
-	padding: 0.9rem 1rem !important;
-	height: auto !important;
-	white-space: normal !important;
-	background: transparent !important;
-}
-.gt-notes-card__header {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.75rem;
-}
-.gt-notes-card__title {
-	font-weight: 600;
-	font-size: 1rem;
-	color: #1d2327;
-}
-.gt-notes-card__meta {
-	color: #50575e;
-	font-size: 0.85rem;
-	margin: 0.2rem 0 0.5rem;
-}
-.gt-notes-card__chips {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.3rem;
-	margin-bottom: 0.6rem;
-}
-.gt-notes-card__chip {
-	background: #f0f0f1;
-	color: #1d2327;
-	font-size: 0.75rem;
-	border-radius: 999px;
-	padding: 0.15rem 0.55rem;
-}
-.gt-notes-card__footer {
-	display: flex;
-	align-items: center;
-	gap: 0.75rem;
-	flex-wrap: wrap;
-	font-size: 0.85rem;
-	color: #50575e;
-}
-.gt-notes-card__counts {
-	display: inline-flex;
-	gap: 0.6rem;
-	align-items: center;
-}
-.gt-notes-card__open {
+/* --- DataViews list rows --- */
+// Keep rows lean: the only custom render in a row is the "N open" count. The
+// post-status badge and the muted byline are styled via their own rules below
+// and the DataViews list layout respectively.
+.gt-notes-dv__open {
 	color: #2271b1;
-}
-.gt-notes-card__participants {
-	display: inline-flex;
-	gap: -0.25rem;
-	margin-left: auto;
-
-	.gt-notes-avatar + .gt-notes-avatar {
-		margin-left: -6px;
-	}
-}
-.gt-notes-card__activity {
-	min-width: 5em;
-	text-align: right;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
 }
 
 /* --- Badges --- */
@@ -201,8 +111,8 @@
 /* --- Panel --- */
 .gt-notes-panel {
 	background: #fff;
-	border: 1px solid #dcdcde;
-	border-radius: 6px;
+	border-radius: $gt-card-radius;
+	box-shadow: $gt-card-shadow;
 	padding: 1rem 1.25rem;
 	position: sticky;
 	top: 46px; // leave room for admin bar
@@ -296,6 +206,10 @@
 	margin: 0.4rem 0 0.4rem calc(28px + 0.5rem);
 	color: #1d2327;
 	line-height: 1.5;
+}
+.gt-notes-mention {
+	color: #2271b1;
+	font-weight: 600;
 }
 
 /* --- Reactions --- */
@@ -398,6 +312,33 @@
 	display: flex;
 	gap: 0.4rem;
 	margin-top: 0.4rem;
+}
+
+/* --- @-mention autocomplete --- */
+.gt-notes-mention-list {
+	margin: 0;
+	padding: 0.25rem;
+	list-style: none;
+	min-width: 12rem;
+	max-height: 14rem;
+	overflow-y: auto;
+}
+.gt-notes-mention-list__item.gt-notes-mention-list__item {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 0.35rem 0.5rem;
+	border: none;
+	border-radius: 4px;
+	background: transparent;
+	cursor: pointer;
+	font-size: 0.85rem;
+	color: #1d2327;
+
+	&:hover,
+	&.is-active {
+		background: #f0f0f1;
+	}
 }
 
 /* Keep snackbars clear of the admin menu. */

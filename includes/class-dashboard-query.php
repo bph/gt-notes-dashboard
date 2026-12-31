@@ -49,14 +49,14 @@ final class Dashboard_Query {
 		// notes-supporting post; one query. We'll filter by edit_post in PHP.
 		$all_roots = ( new WP_Comment_Query() )->query(
 			[
-				'type'           => 'note',
-				'status'         => 'any',
-				'parent'         => 0,
-				'orderby'        => 'comment_date_gmt',
-				'order'          => 'DESC',
-				'number'         => 0,
-				'post_type'      => $post_types,
-				'no_found_rows'  => true,
+				'type'          => 'note',
+				'status'        => 'any',
+				'parent'        => 0,
+				'orderby'       => 'comment_date_gmt',
+				'order'         => 'DESC',
+				'number'        => 0,
+				'post_type'     => $post_types,
+				'no_found_rows' => true,
 			]
 		);
 
@@ -88,8 +88,8 @@ final class Dashboard_Query {
 			}
 
 			++$open_notes;
-			$posts_with_open[ $post_id ]       = true;
-			$editable_root_ids[]               = (int) $root->comment_ID;
+			$posts_with_open[ $post_id ] = true;
+			$editable_root_ids[]         = (int) $root->comment_ID;
 		}
 
 		$counts = [

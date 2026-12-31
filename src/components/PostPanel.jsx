@@ -1,11 +1,89 @@
-import { Button, Dropdown, TextareaControl } from '@wordpress/components';
-import { useState } from '@wordpress/element';
+import {
+	Button,
+	Dropdown,
+	Popover,
+	TextareaControl,
+} from '@wordpress/components';
+import { useRef, useState } from '@wordpress/element';
 import { humanTimeDiff } from '@wordpress/date';
 import { decodeEntities } from '@wordpress/html-entities';
 import { __, sprintf } from '@wordpress/i18n';
 import { check } from '@wordpress/icons';
 import { SVG, Path } from '@wordpress/primitives';
+import { CONFIG } from '../api';
 import { getReactions } from '../reactions';
+
+// Core stores an @-mention as a chip span: `<span class="wp-note-mention
+// user-N">@Name</span>`. Render that chip as a styled pill and leave the rest
+// of the note as plain text (same as before) — we never inject arbitrary HTML.
+const MENTION_RE =
+	/<span\b[^>]*\bclass="[^"]*\bwp-note-mention\b[^"]*"[^>]*>([\s\S]*?)<\/span>/gi;
+
+function renderNoteContent( raw ) {
+	const content = raw ?? '';
+	const nodes = [];
+	let last = 0;
+	let key = 0;
+	let match;
+	MENTION_RE.lastIndex = 0;
+	while ( ( match = MENTION_RE.exec( content ) ) !== null ) {
+		if ( match.index > last ) {
+			nodes.push( decodeEntities( content.slice( last, match.index ) ) );
+		}
+		nodes.push(
+			<span key={ `mention-${ key++ }` } className="gt-notes-mention">
+				{ decodeEntities( match[ 1 ] ) }
+			</span>
+		);
+		last = match.index + match[ 0 ].length;
+	}
+	if ( last < content.length ) {
+		nodes.push( decodeEntities( content.slice( last ) ) );
+	}
+	return nodes;
+}
+
+function escapeHtml( text ) {
+	return text
+		.replace( /&/g, '&amp;' )
+		.replace( /</g, '&lt;' )
+		.replace( />/g, '&gt;' )
+		.replace( /"/g, '&quot;' );
+}
+
+function escapeRegExp( text ) {
+	return text.replace( /[.*+?^${}()|[\]\\]/g, '\\$&' );
+}
+
+// Turn the composer's plain text into stored HTML: non-mention text is escaped,
+// and each `@Display Name` the author picked from the autocomplete becomes a
+// real core mention chip `<span class="wp-note-mention user-N">@Name</span>`.
+// Longest names first so "@Jon" can't shadow "@Jonas Weber".
+function buildMentionHtml( value, nameToId ) {
+	const names = Object.keys( nameToId ).sort(
+		( a, b ) => b.length - a.length
+	);
+	if ( names.length === 0 ) {
+		return escapeHtml( value );
+	}
+	const re = new RegExp(
+		'@(' + names.map( escapeRegExp ).join( '|' ) + ')',
+		'g'
+	);
+	let out = '';
+	let last = 0;
+	let match;
+	while ( ( match = re.exec( value ) ) !== null ) {
+		out += escapeHtml( value.slice( last, match.index ) );
+		const name = match[ 1 ];
+		out += `<span class="wp-note-mention user-${
+			nameToId[ name ]
+		}">@${ escapeHtml( name ) }</span>`;
+		last = match.index + match[ 0 ].length;
+	}
+	out += escapeHtml( value.slice( last ) );
+	return out;
+}
 
 // Grayed-out smiley trigger for the reaction picker, à la Slack's "add emoji".
 const faceIcon = (
@@ -161,7 +239,7 @@ function Note( { note, postId, onToggleReaction } ) {
 				) }
 			</div>
 			<div className="gt-notes-note__content">
-				{ decodeEntities( note.content ?? '' ) }
+				{ renderNoteContent( note.content ) }
 			</div>
 			<ReactionRow
 				note={ note }
@@ -172,10 +250,113 @@ function Note( { note, postId, onToggleReaction } ) {
 	);
 }
 
+// Up to this many autocomplete suggestions at once.
+const MENTION_LIMIT = 8;
+
+// The active `@query` immediately before the caret, or null. A mention starts at
+// the string start or after whitespace, and runs until the next space/@.
+function activeMentionQuery( text, caret ) {
+	const before = text.slice( 0, caret );
+	const match = before.match( /(?:^|\s)@([^\s@]*)$/ );
+	if ( ! match ) {
+		return null;
+	}
+	return { query: match[ 1 ], atIndex: caret - match[ 1 ].length - 1 };
+}
+
 function ReplyComposer( { postId, rootId, onReply } ) {
 	const [ open, setOpen ] = useState( false );
 	const [ value, setValue ] = useState( '' );
 	const [ busy, setBusy ] = useState( false );
+
+	// Autocomplete state: open flag, current matches, highlighted index, the
+	// `@` index being completed, and the display-name → user-ID map of every
+	// mention the author has picked (used to build chips on submit).
+	const [ suggestOpen, setSuggestOpen ] = useState( false );
+	const [ matches, setMatches ] = useState( [] );
+	const [ active, setActive ] = useState( 0 );
+	const atIndexRef = useRef( 0 );
+	const mentionMapRef = useRef( {} );
+	const wrapRef = useRef( null );
+
+	const textareaEl = () =>
+		wrapRef.current?.querySelector( 'textarea' ) ?? null;
+
+	const closeSuggest = () => {
+		setSuggestOpen( false );
+		setMatches( [] );
+	};
+
+	// Recompute suggestions from the caret position against the user list.
+	const refresh = ( text ) => {
+		const el = textareaEl();
+		const caret = el ? el.selectionStart : text.length;
+		const found = activeMentionQuery( text, caret );
+		if ( ! found ) {
+			closeSuggest();
+			return;
+		}
+		const q = found.query.toLowerCase();
+		const list = ( CONFIG.mentionableUsers ?? [] )
+			.filter( ( u ) => u.name.toLowerCase().includes( q ) )
+			.slice( 0, MENTION_LIMIT );
+		if ( list.length === 0 ) {
+			closeSuggest();
+			return;
+		}
+		atIndexRef.current = found.atIndex;
+		setMatches( list );
+		setActive( 0 );
+		setSuggestOpen( true );
+	};
+
+	const onChange = ( next ) => {
+		setValue( next );
+		refresh( next );
+	};
+
+	const pick = ( user ) => {
+		const el = textareaEl();
+		const caret = el ? el.selectionStart : value.length;
+		const insert = `@${ user.name } `;
+		const next =
+			value.slice( 0, atIndexRef.current ) +
+			insert +
+			value.slice( caret );
+		mentionMapRef.current = {
+			...mentionMapRef.current,
+			[ user.name ]: String( user.id ),
+		};
+		setValue( next );
+		closeSuggest();
+		const newCaret = atIndexRef.current + insert.length;
+		window.requestAnimationFrame( () => {
+			const el2 = textareaEl();
+			if ( el2 ) {
+				el2.focus();
+				el2.setSelectionRange( newCaret, newCaret );
+			}
+		} );
+	};
+
+	const onKeyDown = ( e ) => {
+		if ( ! suggestOpen || matches.length === 0 ) {
+			return;
+		}
+		if ( e.key === 'ArrowDown' ) {
+			e.preventDefault();
+			setActive( ( i ) => ( i + 1 ) % matches.length );
+		} else if ( e.key === 'ArrowUp' ) {
+			e.preventDefault();
+			setActive( ( i ) => ( i - 1 + matches.length ) % matches.length );
+		} else if ( e.key === 'Enter' ) {
+			e.preventDefault();
+			pick( matches[ active ] );
+		} else if ( e.key === 'Escape' ) {
+			e.preventDefault();
+			closeSuggest();
+		}
+	};
 
 	if ( ! open ) {
 		return (
@@ -189,30 +370,77 @@ function ReplyComposer( { postId, rootId, onReply } ) {
 		);
 	}
 
+	const reset = () => {
+		setValue( '' );
+		mentionMapRef.current = {};
+		closeSuggest();
+	};
+
 	const submit = async () => {
 		setBusy( true );
-		const ok = await onReply( postId, rootId, value );
+		const html = buildMentionHtml( value, mentionMapRef.current );
+		const ok = await onReply( postId, rootId, html );
 		setBusy( false );
 		if ( ok ) {
-			setValue( '' );
+			reset();
 			setOpen( false );
 		}
 	};
 
 	return (
-		<div className="gt-notes-composer">
+		<div className="gt-notes-composer" ref={ wrapRef }>
 			<TextareaControl
 				__nextHasNoMarginBottom
 				className="gt-notes-composer__input"
 				value={ value }
-				onChange={ setValue }
-				placeholder={ __( 'Write a reply…', 'gt-notes-dashboard' ) }
+				onChange={ onChange }
+				onKeyDown={ onKeyDown }
+				onClick={ () => refresh( value ) }
+				onKeyUp={ ( e ) => {
+					if ( e.key.startsWith( 'Arrow' ) ) {
+						refresh( value );
+					}
+				} }
+				placeholder={ __(
+					'Write a reply… use @ to mention',
+					'gt-notes-dashboard'
+				) }
 				rows={ 2 }
 				disabled={ busy }
 				// Composer mounts only on an explicit reply click, so focusing it is expected.
 				// eslint-disable-next-line jsx-a11y/no-autofocus
 				autoFocus
 			/>
+			{ suggestOpen && matches.length > 0 && (
+				<Popover
+					className="gt-notes-mention-popover"
+					anchor={ textareaEl() }
+					placement="bottom-start"
+					focusOnMount={ false }
+					onClose={ closeSuggest }
+				>
+					<ul className="gt-notes-mention-list" role="listbox">
+						{ matches.map( ( u, i ) => (
+							<li key={ u.id } role="presentation">
+								<button
+									type="button"
+									role="option"
+									aria-selected={ i === active }
+									className={ `gt-notes-mention-list__item ${
+										i === active ? 'is-active' : ''
+									}` }
+									onMouseDown={ ( e ) => {
+										e.preventDefault();
+										pick( u );
+									} }
+								>
+									{ u.name }
+								</button>
+							</li>
+						) ) }
+					</ul>
+				</Popover>
+			) }
 			<div className="gt-notes-composer__actions">
 				<Button
 					variant="primary"
@@ -227,8 +455,8 @@ function ReplyComposer( { postId, rootId, onReply } ) {
 					variant="tertiary"
 					size="small"
 					onClick={ () => {
+						reset();
 						setOpen( false );
-						setValue( '' );
 					} }
 					disabled={ busy }
 				>

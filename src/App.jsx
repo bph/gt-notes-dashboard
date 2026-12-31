@@ -1,8 +1,7 @@
-import { SnackbarList } from '@wordpress/components';
-import { useEffect, useMemo } from '@wordpress/element';
+import { Notice, SnackbarList } from '@wordpress/components';
+import { useCallback, useEffect, useMemo, useState } from '@wordpress/element';
 import { __, sprintf, _n } from '@wordpress/i18n';
-import { FiltersToolbar } from './components/FiltersToolbar';
-import { PostsList } from './components/PostsList';
+import { PostsDataView } from './components/PostsDataView';
 import { PostPanel } from './components/PostPanel';
 import { usePosts } from './hooks/use-posts';
 import { useUrlState } from './hooks/use-url-state';
@@ -12,6 +11,7 @@ import { useNoteActions } from './hooks/use-note-actions';
 const DEFAULTS = {
 	note_status: 'open',
 	post_status: '',
+	mentions: '',
 	search: '',
 	orderby: 'activity',
 	page: 1,
@@ -22,10 +22,50 @@ function pickFilters( urlState ) {
 	return {
 		note_status: urlState.note_status || DEFAULTS.note_status,
 		post_status: urlState.post_status || DEFAULTS.post_status,
+		mentions: urlState.mentions || DEFAULTS.mentions,
 		search: urlState.search || DEFAULTS.search,
 		orderby: urlState.orderby || DEFAULTS.orderby,
 		page: parseInt( urlState.page ?? DEFAULTS.page, 10 ) || DEFAULTS.page,
 		per_page: DEFAULTS.per_page,
+	};
+}
+
+// Translate the flat URL/REST state into the DataViews `view` object the core
+// `list` layout expects. The REST endpoint is the source of truth for
+// filtering/sorting/paginating, so this is purely a projection.
+function toView( filters ) {
+	const dvFilters = [
+		{ field: 'note_status', operator: 'is', value: filters.note_status },
+	];
+	if ( filters.post_status ) {
+		dvFilters.push( {
+			field: 'post_status',
+			operator: 'is',
+			value: filters.post_status,
+		} );
+	}
+	if ( filters.mentions ) {
+		dvFilters.push( {
+			field: 'mentions',
+			operator: 'is',
+			value: filters.mentions,
+		} );
+	}
+	return {
+		type: 'list',
+		search: filters.search,
+		filters: dvFilters,
+		page: filters.page,
+		perPage: filters.per_page,
+		sort: {
+			field: filters.orderby === 'scheduled' ? 'scheduled' : 'activity',
+			direction: 'desc',
+		},
+		titleField: 'title',
+		mediaField: 'author',
+		descriptionField: 'byline',
+		fields: [ 'post_status', 'open_notes' ],
+		layout: { density: 'balanced' },
 	};
 }
 
@@ -39,7 +79,53 @@ export default function App() {
 	const total = data?.total ?? 0;
 
 	const { notices, notify, remove } = useNotices();
-	const actions = useNoteActions( { mutate, refetch, notify } );
+	// Error Messages pattern: write-action failures surface as a dismissible
+	// Notice, never a transient snackbar. Snackbars stay for success + Undo.
+	const [ actionError, setActionError ] = useState( null );
+	const actions = useNoteActions( {
+		mutate,
+		refetch,
+		notify,
+		onError: setActionError,
+	} );
+
+	const view = useMemo( () => toView( filters ), [ filters ] );
+
+	// Translate every DataViews view change back into our flat URL/REST state.
+	const onChangeView = useCallback(
+		( next ) => {
+			const noteFilter = ( next.filters ?? [] ).find(
+				( f ) => f.field === 'note_status'
+			);
+			const postFilter = ( next.filters ?? [] ).find(
+				( f ) => f.field === 'post_status'
+			);
+			const mentionsFilter = ( next.filters ?? [] ).find(
+				( f ) => f.field === 'mentions'
+			);
+			setUrlState( {
+				search: next.search || null,
+				note_status:
+					noteFilter?.value &&
+					noteFilter.value !== DEFAULTS.note_status
+						? noteFilter.value
+						: null,
+				post_status: postFilter?.value || null,
+				mentions: mentionsFilter?.value || null,
+				orderby: next.sort?.field === 'scheduled' ? 'scheduled' : null,
+				page: next.page && next.page > 1 ? next.page : null,
+			} );
+		},
+		[ setUrlState ]
+	);
+
+	const selection = selectedId ? [ String( selectedId ) ] : [];
+	const onChangeSelection = useCallback(
+		( ids ) => {
+			setUrlState( { post: ids[ 0 ] ?? null } );
+		},
+		[ setUrlState ]
+	);
 
 	// If the current selection drops out of the result set, clear it so the
 	// panel doesn't orphan.
@@ -87,22 +173,37 @@ export default function App() {
 				</p>
 			</header>
 
-			<FiltersToolbar
-				value={ urlState }
-				onChange={ ( patch ) =>
-					setUrlState( { ...patch, page: null } )
-				}
-			/>
+			{ actionError && (
+				<Notice
+					status="error"
+					onRemove={ () => setActionError( null ) }
+				>
+					{ actionError }
+				</Notice>
+			) }
 
 			<div className="gt-notes-app__body">
 				<div className="gt-notes-app__list">
-					<PostsList
-						posts={ posts }
-						selectedId={ selectedId }
-						onSelect={ ( id ) => setUrlState( { post: id } ) }
-						loading={ loading }
-						error={ error }
-					/>
+					{ error ? (
+						<Notice status="error" isDismissible={ false }>
+							{ error.message ||
+								__(
+									'Could not load notes.',
+									'gt-notes-dashboard'
+								) }
+						</Notice>
+					) : (
+						<PostsDataView
+							data={ posts }
+							total={ total }
+							perPage={ filters.per_page }
+							view={ view }
+							onChangeView={ onChangeView }
+							selection={ selection }
+							onChangeSelection={ onChangeSelection }
+							isLoading={ loading }
+						/>
+					) }
 				</div>
 				<div className="gt-notes-app__panel">
 					<PostPanel post={ selectedPost } actions={ actions } />

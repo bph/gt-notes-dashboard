@@ -18,7 +18,7 @@
     },
     "scripts": {
         "test": "phpunit",
-        "phpcs": "phpcs --standard=WordPress includes/ gt-notes-dashboard.php",
-        "phpcbf": "phpcbf --standard=WordPress includes/ gt-notes-dashboard.php"
+        "phpcs": "phpcs",
+        "phpcbf": "phpcbf"
     }
 }

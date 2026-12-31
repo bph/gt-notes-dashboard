@@ -1,0 +1,46 @@
+<?xml version="1.0"?>
+<ruleset name="GT Notes Dashboard">
+	<description>Coding standards for GT Notes Dashboard.</description>
+
+	<file>includes</file>
+	<file>gt-notes-dashboard.php</file>
+
+	<arg name="extensions" value="php"/>
+	<arg name="parallel" value="8"/>
+	<arg value="ps"/>
+
+	<rule ref="WordPress">
+		<!-- The project uses short array syntax ( [] ) by convention. -->
+		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
+
+		<!-- The project favours terse, self-documenting code over full prose
+		     docblocks, so the documentation-commenting sniffs are not enforced.
+		     All functional, security, and naming sniffs stay active. -->
+		<exclude name="Squiz.Commenting.FunctionComment"/>
+		<exclude name="Squiz.Commenting.ClassComment"/>
+		<exclude name="Squiz.Commenting.FileComment"/>
+		<exclude name="Squiz.Commenting.VariableComment"/>
+		<exclude name="Squiz.Commenting.InlineComment"/>
+		<exclude name="Generic.Commenting.DocComment"/>
+	</rule>
+
+	<config name="minimum_wp_version" value="7.2"/>
+
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="gt-notes-dashboard"/>
+			</property>
+		</properties>
+	</rule>
+
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="gt_notes_dashboard"/>
+				<element value="GT\NotesDashboard"/>
+				<element value="GT_NOTES_DASHBOARD"/>
+			</property>
+		</properties>
+	</rule>
+</ruleset>

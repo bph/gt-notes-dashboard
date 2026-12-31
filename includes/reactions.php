@@ -32,13 +32,34 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 function gt_notes_dashboard_reactions(): array {
 	return [
-		'1f44d' => [ 'char' => '👍', 'label' => __( 'Thumbs up', 'gt-notes-dashboard' ) ],
-		'2795'  => [ 'char' => '➕', 'label' => __( 'Plus', 'gt-notes-dashboard' ) ],
-		'2764'  => [ 'char' => '❤️', 'label' => __( 'Love', 'gt-notes-dashboard' ) ],
-		'1f389' => [ 'char' => '🎉', 'label' => __( 'Celebrate', 'gt-notes-dashboard' ) ],
-		'1f604' => [ 'char' => '😄', 'label' => __( 'Smile', 'gt-notes-dashboard' ) ],
-		'1f440' => [ 'char' => '👀', 'label' => __( 'Eyes on this', 'gt-notes-dashboard' ) ],
-		'1f680' => [ 'char' => '🚀', 'label' => __( 'Ship it', 'gt-notes-dashboard' ) ],
+		'1f44d' => [
+			'char'  => '👍',
+			'label' => __( 'Thumbs up', 'gt-notes-dashboard' ),
+		],
+		'2795'  => [
+			'char'  => '➕',
+			'label' => __( 'Plus', 'gt-notes-dashboard' ),
+		],
+		'2764'  => [
+			'char'  => '❤️',
+			'label' => __( 'Love', 'gt-notes-dashboard' ),
+		],
+		'1f389' => [
+			'char'  => '🎉',
+			'label' => __( 'Celebrate', 'gt-notes-dashboard' ),
+		],
+		'1f604' => [
+			'char'  => '😄',
+			'label' => __( 'Smile', 'gt-notes-dashboard' ),
+		],
+		'1f440' => [
+			'char'  => '👀',
+			'label' => __( 'Eyes on this', 'gt-notes-dashboard' ),
+		],
+		'1f680' => [
+			'char'  => '🚀',
+			'label' => __( 'Ship it', 'gt-notes-dashboard' ),
+		],
 	];
 }
 

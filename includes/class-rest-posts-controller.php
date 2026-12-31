@@ -14,6 +14,7 @@ namespace GT\NotesDashboard;
 use WP_Comment;
 use WP_Comment_Query;
 use WP_Error;
+use WP_HTML_Tag_Processor;
 use WP_Post;
 use WP_Query;
 use WP_REST_Request;
@@ -46,14 +47,27 @@ final class Rest_Posts_Controller {
 					'post_type'   => [ 'type' => 'string' ],
 					'post_status' => [ 'type' => 'string' ],
 					'author'      => [ 'type' => 'integer' ],
+					'mentions'    => [
+						'type'    => 'string',
+						'default' => '',
+					],
 					'search'      => [ 'type' => 'string' ],
 					'orderby'     => [
 						'type'    => 'string',
 						'enum'    => [ 'activity', 'scheduled' ],
 						'default' => 'activity',
 					],
-					'page'        => [ 'type' => 'integer', 'default' => 1, 'minimum' => 1 ],
-					'per_page'    => [ 'type' => 'integer', 'default' => 20, 'minimum' => 1, 'maximum' => 100 ],
+					'page'        => [
+						'type'    => 'integer',
+						'default' => 1,
+						'minimum' => 1,
+					],
+					'per_page'    => [
+						'type'    => 'integer',
+						'default' => 20,
+						'minimum' => 1,
+						'maximum' => 100,
+					],
 				],
 			]
 		);
@@ -76,6 +90,16 @@ final class Rest_Posts_Controller {
 		$orderby     = (string) $request->get_param( 'orderby' );
 		$page        = max( 1, (int) $request->get_param( 'page' ) );
 		$per_page    = (int) $request->get_param( 'per_page' );
+
+		// "Mentions" filter: keep only posts whose visible notes @-mention a
+		// chosen user. The param is `mine` (the viewer) or a numeric user ID;
+		// empty means no filter. Core stores a mention as a chip span carrying
+		// the mentioned user's ID — `<span class="wp-note-mention user-N">@Name</span>`
+		// — so we match on that unambiguous user-ID token (see note_mentions_user()).
+		$mentions_param  = (string) $request->get_param( 'mentions' );
+		$mention_user_id = 'mine' === $mentions_param
+			? $viewer_id
+			: ( ctype_digit( $mentions_param ) ? (int) $mentions_param : 0 );
 
 		$post_types = Plugin::post_types_with_notes();
 		if ( empty( $post_types ) ) {
@@ -153,13 +177,18 @@ final class Rest_Posts_Controller {
 
 		$built = [];
 		foreach ( $editable_posts as $post ) {
-			$pid       = (int) $post->ID;
-			$per_post  = $by_post[ $pid ] ?? [];
-			$grouped   = Block_Grouper::group( $post, $per_post, $note_status, $viewer_id );
+			$pid      = (int) $post->ID;
+			$per_post = $by_post[ $pid ] ?? [];
+			$grouped  = Block_Grouper::group( $post, $per_post, $note_status, $viewer_id );
 
 			// Drop posts that have no visible groups after status filtering
 			// (e.g. only resolved notes under note_status=open).
 			if ( empty( $grouped['groups'] ) ) {
+				continue;
+			}
+
+			// Mentions filter: drop posts whose visible notes don't mention the chosen user.
+			if ( $mention_user_id > 0 && ! self::groups_mention_user( $grouped['groups'], $mention_user_id ) ) {
 				continue;
 			}
 
@@ -269,6 +298,52 @@ final class Rest_Posts_Controller {
 			$ids[ $pid ] = true;
 		}
 		return array_keys( $ids );
+	}
+
+	/**
+	 * True when any note or reply in these groups mentions the given user.
+	 *
+	 * @param array<int, array<string,mixed>> $groups
+	 */
+	private static function groups_mention_user( array $groups, int $user_id ): bool {
+		if ( $user_id <= 0 ) {
+			return false;
+		}
+		foreach ( $groups as $group ) {
+			foreach ( $group['threads'] ?? [] as $thread ) {
+				if ( self::note_mentions_user( (string) ( $thread['content'] ?? '' ), $user_id ) ) {
+					return true;
+				}
+				foreach ( $thread['replies'] ?? [] as $reply ) {
+					if ( self::note_mentions_user( (string) ( $reply['content'] ?? '' ), $user_id ) ) {
+						return true;
+					}
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * True when the note HTML carries a core mention chip for this user:
+	 * `<span class="wp-note-mention user-N">`, where N is the user's ID. Class
+	 * order is not guaranteed, so match both tokens via the HTML processor.
+	 */
+	private static function note_mentions_user( string $content, int $user_id ): bool {
+		if ( ! str_contains( $content, 'wp-note-mention' ) ) {
+			return false;
+		}
+		$token     = 'user-' . $user_id;
+		$processor = new WP_HTML_Tag_Processor( $content );
+		while ( $processor->next_tag( 'SPAN' ) ) {
+			if (
+				true === $processor->has_class( 'wp-note-mention' ) &&
+				true === $processor->has_class( $token )
+			) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

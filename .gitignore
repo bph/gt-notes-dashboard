@@ -5,6 +5,8 @@ vendor/
 .DS_Store
 .phpunit.result.cache
 svn-local/
+# Packaged plugin zips (build artifacts)
+*.zip
 # Shell scripts: ignored by default, deploy scripts explicitly re-included
 *.sh
 !package-and-test.sh

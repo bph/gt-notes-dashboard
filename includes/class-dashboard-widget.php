@@ -100,7 +100,7 @@ final class Dashboard_Widget {
 	 * @param array{open_notes:int, posts_with_open:int, resolved_this_week:int} $counts
 	 */
 	private static function render_summary( array $counts ): void {
-		$open  = sprintf(
+		$open = sprintf(
 			/* translators: %d: number of open notes */
 			_n( '%d open note', '%d open notes', $counts['open_notes'], 'gt-notes-dashboard' ),
 			$counts['open_notes']
@@ -142,16 +142,16 @@ final class Dashboard_Widget {
 		$reactions_map = gt_notes_dashboard_reactions();
 		echo '<ul class="gt-notes-widget__list">';
 		foreach ( $threads as $t ) {
-			$note       = $t['note'];
-			$author_id  = (int) $note->user_id;
-			$author     = $author_id > 0 ? get_userdata( $author_id ) : null;
-			$name       = $author ? (string) $author->display_name : ( $note->comment_author ?: __( '(unknown)', 'gt-notes-dashboard' ) );
-			$post_link  = (string) get_edit_post_link( $t['post_id'], 'raw' );
-			$time       = human_time_diff(
+			$note      = $t['note'];
+			$author_id = (int) $note->user_id;
+			$author    = $author_id > 0 ? get_userdata( $author_id ) : null;
+			$name      = $author ? (string) $author->display_name : ( $note->comment_author ? $note->comment_author : __( '(unknown)', 'gt-notes-dashboard' ) );
+			$post_link = (string) get_edit_post_link( $t['post_id'], 'raw' );
+			$time      = human_time_diff(
 				(int) strtotime( (string) $note->comment_date_gmt ),
-				(int) current_time( 'timestamp', true )
+				(int) time()
 			);
-			$excerpt    = wp_html_excerpt( wp_strip_all_tags( (string) $note->comment_content ), 120, '…' );
+			$excerpt   = wp_html_excerpt( wp_strip_all_tags( (string) $note->comment_content ), 120, '…' );
 
 			echo '<li class="gt-notes-widget__item">';
 
@@ -159,7 +159,7 @@ final class Dashboard_Widget {
 				'<div class="gt-notes-widget__meta"><strong>%s</strong> &middot; <a href="%s">%s</a></div>',
 				esc_html( $name ),
 				esc_url( $post_link ),
-				esc_html( $t['post_title'] ?: __( '(no title)', 'gt-notes-dashboard' ) )
+				esc_html( $t['post_title'] ? $t['post_title'] : __( '(no title)', 'gt-notes-dashboard' ) )
 			);
 
 			printf(
@@ -202,14 +202,14 @@ final class Dashboard_Widget {
 	}
 
 	/**
-	 * @param array<string,int>                                       $reactions
-	 * @param array<string, array{char:string,label:string}>          $map
+	 * @param array<string,int>                              $reactions
+	 * @param array<string, array{char:string,label:string}> $map
 	 */
 	private static function render_reactions_inline( array $reactions, array $map ): string {
 		$pieces = [];
 		foreach ( $map as $key => $entry ) {
 			$count = $reactions[ $key ] ?? 0;
-			if ( $count === 0 ) {
+			if ( 0 === $count ) {
 				continue;
 			}
 			$pieces[] = sprintf(

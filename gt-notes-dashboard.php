@@ -3,7 +3,7 @@
  * Plugin Name:       GT Notes Dashboard
  * Plugin URI:        https://github.com/bph/gt-notes-dashboard
  * Description:       One place in wp-admin to see every editorial note on posts you can edit, grouped by post and block, with threaded replies and reactions. Public comments are never included.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Requires at least: 7.2
  * Requires PHP:      8.2
  * Author:            Birgit Pauli-Haack
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'GT_NOTES_DASHBOARD_VERSION', '0.1.0' );
+define( 'GT_NOTES_DASHBOARD_VERSION', '0.2.0' );
 define( 'GT_NOTES_DASHBOARD_PLUGIN_FILE', __FILE__ );
 define( 'GT_NOTES_DASHBOARD_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'GT_NOTES_DASHBOARD_PLUGIN_URL', plugin_dir_url( __FILE__ ) );

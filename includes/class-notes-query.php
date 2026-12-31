@@ -56,8 +56,8 @@ final class Notes_Query {
 	 * Mirrors WP_REST_Comments_Controller::is_thread_resolved() — the visited
 	 * guard is deliberate: a corrupt cyclic chain could otherwise loop.
 	 *
-	 * @param WP_Comment              $comment
-	 * @param array<int, WP_Comment>  $by_id   Pre-loaded id → WP_Comment map, to avoid repeat get_comment() calls.
+	 * @param WP_Comment             $comment
+	 * @param array<int, WP_Comment> $by_id   Pre-loaded id → WP_Comment map, to avoid repeat get_comment() calls.
 	 */
 	public static function thread_root( WP_Comment $comment, array $by_id = [] ): WP_Comment {
 		$root    = $comment;

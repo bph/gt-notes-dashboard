@@ -16,7 +16,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 final class Admin_Screen {
 
-	public const MENU_SLUG = 'gt-notes-dashboard';
+	public const MENU_SLUG  = 'gt-notes-dashboard';
 	public const CAPABILITY = 'edit_posts';
 
 	public static function register(): void {
@@ -65,10 +65,10 @@ final class Admin_Screen {
 			'gt-notes-dashboard-admin',
 			'GT_NOTES_DASHBOARD',
 			[
-				'restRoot'      => esc_url_raw( rest_url() ),
-				'restNamespace' => Rest_Posts_Controller::NAMESPACE,
-				'restNonce'     => wp_create_nonce( 'wp_rest' ),
-				'postTypes'     => array_values(
+				'restRoot'         => esc_url_raw( rest_url() ),
+				'restNamespace'    => Rest_Posts_Controller::NAMESPACE,
+				'restNonce'        => wp_create_nonce( 'wp_rest' ),
+				'postTypes'        => array_values(
 					array_map(
 						static function ( string $type ): array {
 							$object = get_post_type_object( $type );
@@ -80,11 +80,12 @@ final class Admin_Screen {
 						Plugin::post_types_with_notes()
 					)
 				),
-				'postStatuses'  => self::public_post_statuses(),
-				'reactions'     => (object) gt_notes_dashboard_reactions(),
-				'currentUserId' => get_current_user_id(),
-				'currentUser'   => self::current_user_info(),
-				'adminUrl'      => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
+				'postStatuses'     => self::public_post_statuses(),
+				'mentionableUsers' => self::mentionable_users(),
+				'reactions'        => (object) gt_notes_dashboard_reactions(),
+				'currentUserId'    => get_current_user_id(),
+				'currentUser'      => self::current_user_info(),
+				'adminUrl'         => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
 			]
 		);
 	}
@@ -103,6 +104,32 @@ final class Admin_Screen {
 			'name'   => $user ? (string) $user->display_name : '',
 			'avatar' => (string) get_avatar_url( $user_id, [ 'size' => 48 ] ),
 		];
+	}
+
+	/**
+	 * Users the Mentions filter can target. A mention chip only ever carries an
+	 * editor's ID, so we offer users who can edit posts — the same set that can
+	 * be @-mentioned in a note — ordered by display name.
+	 *
+	 * @return array<int, array{id:int,name:string}>
+	 */
+	private static function mentionable_users(): array {
+		$users = get_users(
+			[
+				'capability' => 'edit_posts',
+				'orderby'    => 'display_name',
+				'order'      => 'ASC',
+				'number'     => 100,
+				'fields'     => [ 'ID', 'display_name' ],
+			]
+		);
+		return array_map(
+			static fn( $u ): array => [
+				'id'   => (int) $u->ID,
+				'name' => (string) $u->display_name,
+			],
+			$users
+		);
 	}
 
 	/**
@@ -131,6 +158,6 @@ final class Admin_Screen {
 	 */
 	private static function menu_icon(): string {
 		$svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="black"><path d="M4 3h12a1 1 0 011 1v10a1 1 0 01-1 1H8l-4 3V4a1 1 0 011-1z"/></svg>';
-		return 'data:image/svg+xml;base64,' . base64_encode( $svg );
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- Encoding an inline SVG for a menu icon data URI.
 	}
 }
