@@ -4,11 +4,13 @@ One place in wp-admin to see every editorial note on posts you can edit, grouped
 
 Requires WordPress 7.2 and PHP 8.2.
 
-![Notes screen mockup — post cards on the left, selected post's notes grouped by block on the right](docs/mockups/notes-screen-posts-first.png)
+![The Notes screen — posts with open notes on the left, the selected post's threads grouped by block on the right, with reactions, threaded replies, and one-click resolve](.wordpress-org/screenshot-1.png)
+
+![The "Notes on your posts" dashboard widget — the most recent open threads with reaction counts and a link into the Notes screen](.wordpress-org/screenshot-2.png)
 
 ## Status
 
-v0.1 scaffold. Read-only dashboard. See [`SPEC.md`](SPEC.md) for the product spec and [`development-log.md`](development-log.md) for build notes.
+v0.2.0. Posts list built on WordPress DataViews, with @-mention autocomplete and threads grouped by block. Resolve/reopen, reply, and react directly from the dashboard. See [`SPEC.md`](SPEC.md) for the product spec and [`development-log.md`](development-log.md) for build notes.
 
 ## Development
 
